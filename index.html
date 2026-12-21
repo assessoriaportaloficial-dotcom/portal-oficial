@@ -8,7 +8,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&display=swap" rel="stylesheet" />
     <title>Portal Oficial | Notícias</title>
-  </head>
+      <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+    <script>
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      OneSignalDeferred.push(async function(OneSignal) {
+        await OneSignal.init({ appId: "18f20f2b-4864-45f0-9035-8e182c456f74" });
+      });
+    </script>
+</head>
   <body>
     <div id="app"></div>
     <script type="module" src="/src/app.js"></script>
