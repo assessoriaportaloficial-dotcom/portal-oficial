@@ -263,6 +263,37 @@ main {
   background: #f4f4f4;
 }
 
+/* Carrossel publicitário da home (fade lento, sem cortar o banner) */
+.ad-carousel {
+  position: relative;
+  height: auto;
+  aspect-ratio: 1320 / 495;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.ad-carousel .ad-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 1.2s ease-in-out;
+  pointer-events: none;
+}
+
+.ad-carousel .ad-slide.is-active {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ad-carousel .ad-slide {
+    transition: none;
+  }
+}
+
 .featured-section {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(260px, 1fr);
@@ -930,6 +961,11 @@ main {
   .ad-slot,
   .category-page > .ad-slot {
     height: 44px;
+    margin-bottom: 12px;
+  }
+
+  .ad-carousel {
+    height: auto;
     margin-bottom: 12px;
   }
 
