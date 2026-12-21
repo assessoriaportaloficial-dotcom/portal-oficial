@@ -22,6 +22,13 @@ function newsCard(item) {
     </article>`;
 }
 
+function renderTicker(items) {
+  const track = get('#newsTickerTrack');
+  if (!track || !items.length) return;
+  const links = items.map((item) => `<a href="${articlePath(item.slug)}">${escapeHtml(item.title)}</a><span aria-hidden="true">•</span>`).join('');
+  track.innerHTML = links + links;
+}
+
 function renderHome(items, featured) {
   const lead = featured?.id ? featured : items[0];
   const secondary = items.filter((item) => item.id !== lead?.id);
@@ -179,6 +186,7 @@ export function mountPublicNews(closePanels) {
     document.title = 'Portal Oficial | Notícias';
     setStatus('Carregando notícias…');
 
+    source.list({ limit: 6 }).then((items) => { if (isCurrent()) renderTicker(items); }).catch(() => {});
     const categories = source.categories().then((items) => {
       if (isCurrent()) renderNavigation(items, route);
       return items;
