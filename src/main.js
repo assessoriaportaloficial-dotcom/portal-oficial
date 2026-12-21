@@ -44,8 +44,9 @@ document.querySelector('#app').innerHTML = `
       </nav>
     </div>
   </header>
-  <div class="mobile-channel">
-    <a href="${youtubeUrl}" target="_blank" rel="noopener noreferrer">Acompanhe o Portal Oficial no <strong>YouTube</strong></a>
+  <div class="news-ticker" aria-label="Últimas notícias">
+    <span class="ticker-label">ÚLTIMAS</span>
+    <div class="ticker-viewport"><div class="ticker-track" id="newsTickerTrack"></div></div>
   </div>
 
   <main>
