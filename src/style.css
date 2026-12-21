@@ -966,12 +966,13 @@ main {
   .ad-slot,
   .category-page > .ad-slot {
     height: auto;
-    aspect-ratio: 1320 / 495;
+    aspect-ratio: 1100 / 110;
     margin-bottom: 12px;
   }
 
   .ad-carousel {
     height: auto;
+    aspect-ratio: 1100 / 110;
     margin-bottom: 12px;
   }
 
