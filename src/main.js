@@ -95,6 +95,28 @@ document.querySelector('#app').innerHTML = `
     <div id="articlePage" hidden></div>
   </main>
 
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <a class="footer-brand" href="/" aria-label="Portal Oficial">${wordmark}</a>
+        <p>Todos os direitos reservados — Portal Oficial</p>
+      </div>
+      <div class="footer-bottom">
+        <nav aria-label="Institucional">
+          <a href="/">Início</a>
+          <a href="/ultimas-noticias">Últimas notícias</a>
+          <a href="${instagramUrl}" target="_blank" rel="noopener noreferrer">Fale conosco</a>
+          <a href="${instagramUrl}" target="_blank" rel="noopener noreferrer">Anuncie aqui</a>
+        </nav>
+        <div class="footer-socials">
+          <a href="${instagramUrl}" target="_blank" rel="noopener noreferrer" aria-label="Instagram do Portal Oficial">${instagramMark}</a>
+          <a href="${youtubeUrl}" target="_blank" rel="noopener noreferrer" aria-label="YouTube do Portal Oficial">${youtubeMark}</a>
+        </div>
+      </div>
+      <p class="footer-tagline">Política • Cidade • Segurança • Eventos — notícias do Distrito Federal, de Goiás e de todo o Brasil.</p>
+    </div>
+  </footer>
+
   <div class="mobile-panel" id="mobilePanel" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true" inert>
     <div class="panel-head">
       ${wordmark}

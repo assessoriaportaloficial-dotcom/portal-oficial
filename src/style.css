@@ -1153,3 +1153,17 @@ main {
 .ticker-track a:hover{text-decoration:underline}
 @keyframes ticker-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.ticker-track{animation:none}}
+
+.site-footer{background:linear-gradient(180deg,#161616,#050505);color:#fff;margin-top:56px;border-top:4px solid #b20d25}
+.footer-inner{max-width:1180px;margin:0 auto;padding:36px 24px 30px}
+.footer-top{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid rgba(255,255,255,.35)}
+.footer-brand{text-decoration:none}
+.footer-top p{margin:0;font-size:13px;color:#ddd}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding-top:20px}
+.footer-bottom nav{display:flex;gap:22px;flex-wrap:wrap}
+.footer-bottom nav a{color:#fff;text-decoration:none;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.footer-bottom nav a:hover{text-decoration:underline}
+.footer-socials{display:flex;gap:12px}
+.footer-socials a{width:42px;height:42px;border:1.5px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none}
+.footer-socials svg{width:20px;height:20px}
+.footer-tagline{margin:22px 0 0;font-size:13px;color:#bbb}
