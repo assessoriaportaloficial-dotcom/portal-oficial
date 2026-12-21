@@ -266,8 +266,7 @@ main {
 /* Carrossel publicitário da home (fade lento, sem cortar o banner) */
 .ad-carousel {
   position: relative;
-  height: auto;
-  aspect-ratio: 1320 / 495;
+  height: 150px;
   overflow: hidden;
   background: #fff;
   border-radius: 8px;
@@ -660,7 +659,7 @@ main {
 }
 
 .category-page > .ad-slot {
-  height: 100px;
+  height: 150px;
   margin-bottom: 16px;
 }
 
@@ -965,7 +964,7 @@ main {
   }
 
   .ad-carousel {
-    height: auto;
+    height: 64px;
     margin-bottom: 12px;
   }
 

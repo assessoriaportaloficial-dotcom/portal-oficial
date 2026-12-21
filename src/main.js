@@ -68,7 +68,10 @@ document.querySelector('#app').innerHTML = `
     </div>
 
     <section class="category-page" id="categoryPage" hidden>
-      <div class="ad-slot" aria-label="Espaço publicitário"></div>
+      <div class="ad-slot ad-carousel" aria-label="Espaço publicitário" aria-roledescription="carrossel">
+        <img class="ad-slide is-active" src="/anuncios/novo-gama-selo-ouro-educacao.jpg" alt="Prefeitura de Novo Gama: Novo Gama é Selo Ouro em Educação" />
+        <img class="ad-slide" src="/anuncios/novo-gama-cidade-segura.jpg" alt="Prefeitura de Novo Gama: sétima cidade mais segura do Estado de Goiás" aria-hidden="true" />
+      </div>
       <nav class="breadcrumbs" aria-label="Trilha de navegação">
         <a href="/">Página inicial</a><span>›</span><span id="categoryBreadcrumb"></span>
       </nav>
@@ -233,8 +236,7 @@ document.addEventListener('keydown', (event) => {
 
 // Carrossel publicitário da home: fade lento alternando os banners.
 (function initHomeAdCarousel() {
-  const carousel = document.querySelector('#homeAdCarousel');
-  if (!carousel) return;
+  document.querySelectorAll('.ad-carousel').forEach((carousel) => {
   const slides = [...carousel.querySelectorAll('.ad-slide')];
   if (slides.length < 2) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -267,6 +269,7 @@ document.addEventListener('keydown', (event) => {
     if (document.hidden) stop(); else start();
   });
   start();
+  });
 })();
 
 mountPublicNews(closePanels);
