@@ -27,6 +27,20 @@ function renderTicker(items) {
   if (!track || !items.length) return;
   const links = items.map((item) => `<a href="${articlePath(item.slug)}">${escapeHtml(item.title)}</a><span aria-hidden="true">•</span>`).join('');
   track.innerHTML = links + links;
+  cancelAnimationFrame(track._tickerFrame);
+  let offset = 0;
+  let last = performance.now();
+  const step = (now) => {
+    const half = track.scrollWidth / 2;
+    if (half > 0) {
+      offset -= ((now - last) / 1000) * 70;
+      if (-offset >= half) offset += half;
+      track.style.transform = `translateX(${offset}px)`;
+    }
+    last = now;
+    track._tickerFrame = requestAnimationFrame(step);
+  };
+  track._tickerFrame = requestAnimationFrame(step);
 }
 
 function renderHome(items, featured) {
