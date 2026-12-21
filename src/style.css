@@ -266,7 +266,9 @@ main {
 /* Carrossel publicitário da home (fade lento, sem cortar o banner) */
 .ad-carousel {
   position: relative;
-  height: 110px;
+  width: min(1100px, 100%);
+  height: auto;
+  aspect-ratio: 1320 / 495;
   overflow: hidden;
   background: #fff;
   border-radius: 8px;
@@ -277,8 +279,7 @@ main {
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center;
+  object-fit: contain;
   opacity: 0;
   transition: opacity 1.2s ease-in-out;
   pointer-events: none;
@@ -521,7 +522,8 @@ main {
 
 .panel-head button {
   width: 44px;
-  height: 44px;
+  height: auto;
+    aspect-ratio: 1320 / 495;
   padding: 0;
 }
 
@@ -660,7 +662,9 @@ main {
 }
 
 .category-page > .ad-slot {
-  height: 110px;
+  width: min(1100px, 100%);
+  height: auto;
+  aspect-ratio: 1320 / 495;
   margin-bottom: 16px;
 }
 
@@ -879,7 +883,9 @@ main {
   }
 
   .headline-list img {
-    height: 110px;
+    width: min(1100px, 100%);
+  height: auto;
+  aspect-ratio: 1320 / 495;
   }
 
   .news-grid {
@@ -919,7 +925,8 @@ main {
   .notification-button,
   .search-button {
     width: 44px;
-    height: 44px;
+    height: auto;
+    aspect-ratio: 1320 / 495;
     justify-content: center;
     flex: 0 0 auto;
   }
@@ -960,12 +967,13 @@ main {
 
   .ad-slot,
   .category-page > .ad-slot {
-    height: 44px;
+    height: auto;
+    aspect-ratio: 1320 / 495;
     margin-bottom: 12px;
   }
 
   .ad-carousel {
-    height: 56px;
+    height: auto;
     margin-bottom: 12px;
   }
 
@@ -1074,13 +1082,14 @@ main {
   }
 
   .panel-head {
-    min-height: 56px;
+    min-height: auto;
     padding-inline: 0;
   }
 
   .search-close {
     width: 44px;
-    height: 44px;
+    height: auto;
+    aspect-ratio: 1320 / 495;
     padding: 0;
   }
 
@@ -1090,7 +1099,8 @@ main {
   }
 
   .panel-socials a {
-    min-height: 44px;
+    min-height: auto;
+    aspect-ratio: 1320 / 495;
     font-size: .875rem;
   }
 
@@ -1124,7 +1134,8 @@ main {
   .search-panel form { padding: 28px 12px; }
   .search-panel label { color: #b20d25; }
   .search-field input { padding: 10px 8px; }
-  .search-field button { padding: 0 12px; min-height: 44px; }
+  .search-field button { padding: 0 12px; min-height: auto;
+    aspect-ratio: 1320 / 495; }
 }
 
 @media (prefers-reduced-motion: reduce) {
