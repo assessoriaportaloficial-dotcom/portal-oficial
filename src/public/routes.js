@@ -112,6 +112,19 @@ function nextHoliday() {
   render('Brasil');
 }
 
+async function loadVideos() {
+  try {
+    const response = await fetch('/videos/todos.json');
+    if (!response.ok) return;
+    const videos = await response.json();
+    get('#videosGrid').innerHTML = videos.map((video) => `
+      <a href="${escapeHtml(video.url)}" target="_blank" rel="noopener noreferrer">
+        <img src="/videos/todos/${escapeHtml(video.id)}.jpg" alt="${escapeHtml(video.title)}" loading="lazy" />
+        <span class="play"></span><strong>${escapeHtml(video.title)}</strong>
+      </a>`).join('');
+  } catch { /* mantém bloco vazio */ }
+}
+
 function renderHome(items, featured) {
   const lead = featured?.id ? featured : items[0];
   const secondary = items.filter((item) => item.id !== lead?.id);
@@ -143,6 +156,7 @@ function renderHome(items, featured) {
     ? secondary.slice(0, 4).map(newsCard).join('')
     : '<p class="empty-state">Nenhuma outra notícia publicada.</p>';
   nextHoliday();
+  loadVideos();
   get('#homePage').hidden = false;
 }
 
