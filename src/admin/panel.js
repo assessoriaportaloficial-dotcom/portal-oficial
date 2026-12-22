@@ -37,7 +37,7 @@ export function mountEditorialPanel(root, { user, profile }) {
     <div class="cms-shell">
       <aside class="cms-sidebar">
         <div class="cms-brand">PORTAL <span>OFICIAL</span></div>
-        <div class="cms-brand-sub">Painel administrativo</div>
+        <div class="cms-brand-sub" id="cms-greeting">Painel administrativo</div>
         <nav class="cms-nav" aria-label="Área editorial"></nav>
       </aside>
       <div class="cms-main">
@@ -51,6 +51,9 @@ export function mountEditorialPanel(root, { user, profile }) {
   const message = root.querySelector('.cms-message');
   const screen = root.querySelector('.cms-screen');
   const admin = profile.role === 'admin';
+  const roleLabel = { admin: 'Administrador', editor: 'Editor', journalist: 'Jornalista' }[profile.role] || 'Equipe';
+  const displayName = profile.full_name || profile.name || '';
+  root.querySelector('#cms-greeting').textContent = displayName ? `Olá, ${displayName} · ${roleLabel}` : roleLabel;
   let page = 0;
   let revision = 0;
   let cleanup;
@@ -73,17 +76,51 @@ export function mountEditorialPanel(root, { user, profile }) {
     });
   }
 
-  function ArticleList(items, detail) {
-    const list = append(screen, 'ul');
+  function ArticleList(items, detail, parent = screen) {
+    const list = append(parent, 'ul');
     list.className = 'cms-list';
     for (const article of items) {
       const row = append(list, 'li');
       const label = append(row, 'div');
       button(label, article.title, () => openArticle(article.id)).className = 'cms-text-button';
       const date = article.visible_at || article.created_at;
-      append(label, 'small', `${statusLabel(article)} · ${dateFormat.format(new Date(date))}`);
-      if (detail && article.featured) append(row, 'span', 'Destaque');
+      append(label, 'small', dateFormat.format(new Date(date)));
+      const status = statusLabel(article);
+      const pill = append(row, 'span', detail && article.featured ? `${status} · Destaque` : status);
+      pill.className = `cms-status is-${{ Publicada: 'published', Agendada: 'scheduled', Rascunho: 'draft', 'Em revisão': 'review' }[status] || 'draft'}`;
     }
+  }
+
+  async function renderWeekChart(active) {
+    try {
+      const dayKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' });
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(Date.now() - i * 86400000);
+        days.push({ key: dayKey.format(d), label: new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'short' }).format(d).replace('.', ''), total: 0 });
+      }
+      const since = new Date(Date.now() - 7 * 86400000).toISOString();
+      const { data, error } = await supabase.from('articles')
+        .select('created_at, visible_at').gte('created_at', since).limit(1000);
+      if (!active() || error || !data) return;
+      for (const a of data) {
+        const day = days.find((d) => d.key === dayKey.format(new Date(a.visible_at || a.created_at)));
+        if (day) day.total++;
+      }
+      const max = Math.max(1, ...days.map((d) => d.total));
+      const card = append(screen, 'section'); card.className = 'cms-panel-card';
+      append(card, 'h2', 'Matérias por dia');
+      const chart = append(card, 'div'); chart.className = 'cms-chart';
+      days.forEach((d, i) => {
+        const col = append(chart, 'div'); col.className = 'cms-chart-col';
+        append(col, 'strong', String(d.total));
+        const bar = append(col, 'div');
+        bar.className = `cms-chart-bar${i === days.length - 1 ? ' is-today' : ''}`;
+        bar.style.height = `${Math.max(4, Math.round((d.total / max) * 100))}%`;
+        append(col, 'small', d.label);
+      });
+      append(card, 'p', 'últimos 7 dias').className = 'cms-chart-note';
+    } catch { /* gráfico é opcional: sem ele, o painel segue normal */ }
   }
 
   function dashboard() {
@@ -98,24 +135,32 @@ export function mountEditorialPanel(root, { user, profile }) {
       button(head, '+ Nova notícia', () => openArticle()).className = 'cms-primary';
       const cards = append(screen, 'dl');
       cards.className = 'cms-stats';
-      for (const [label, value] of [
-        ['Publicadas', data.published], ['Publicadas hoje', data.today],
-        ['Agendadas', data.scheduled], ['Rascunhos', data.draft], ['Em revisão', data.review],
+      for (const [label, value, sub, subClass] of [
+        ['Publicadas', data.published, data.today ? `▲ ${data.today} hoje` : 'nenhuma hoje', data.today ? 'is-up' : ''],
+        ['Publicadas hoje', data.today, 'desde a meia-noite', ''],
+        ['Agendadas', data.scheduled, data.scheduled ? 'aguardando horário' : 'nada programado', ''],
+        ['Rascunhos', data.draft, 'ainda não publicadas', ''],
+        ['Em revisão', data.review, 'aguardando aprovação', ''],
       ]) {
         const card = append(cards, 'div');
         append(card, 'dt', label);
         append(card, 'dd', String(value));
+        const note = append(card, 'small', sub); note.className = `cms-stat-sub ${subClass}`;
       }
-      append(screen, 'h2', 'Ações rápidas');
-      const quick = append(screen, 'div'); quick.className = 'cms-quick';
+      await renderWeekChart(active);
+      if (!active()) return;
+      const quickCard = append(screen, 'section'); quickCard.className = 'cms-panel-card';
+      append(quickCard, 'h2', 'Ações rápidas');
+      const quick = append(quickCard, 'div'); quick.className = 'cms-quick';
       button(quick, 'Nova notícia', () => openArticle());
       button(quick, 'Buscar notícia', () => articles());
       button(quick, 'Ver agendadas', () => scheduled());
       button(quick, 'Anúncios do topo', () => placeholder('Anúncios do topo'));
       button(quick, 'Ordenar Mais lidas', () => placeholder('Mais lidas'));
       const site = append(quick, 'a', 'Ver site'); site.href = 'https://www.oportaloficial.com.br'; site.target = '_blank'; site.rel = 'noopener noreferrer'; site.className = 'cms-link-button';
-      append(screen, 'h2', 'Notícias por categoria');
-      const categories = append(screen, 'ul');
+      const catCard = append(screen, 'section'); catCard.className = 'cms-panel-card';
+      append(catCard, 'h2', 'Notícias por categoria');
+      const categories = append(catCard, 'ul');
       categories.className = 'cms-list';
       for (const category of data.categories) {
         const row = append(categories, 'li');
@@ -123,9 +168,10 @@ export function mountEditorialPanel(root, { user, profile }) {
         append(row, 'strong', String(category.total));
       }
       if (!data.categories.length) append(categories, 'li', 'Nenhuma categoria cadastrada.');
-      append(screen, 'h2', 'Últimas notícias');
-      if (data.latest.length) ArticleList(data.latest, false);
-      else append(screen, 'p', 'Nenhuma notícia cadastrada.');
+      const latestCard = append(screen, 'section'); latestCard.className = 'cms-panel-card';
+      append(latestCard, 'h2', 'Últimas notícias');
+      if (data.latest.length) ArticleList(data.latest, false, latestCard);
+      else append(latestCard, 'p', 'Nenhuma notícia cadastrada.');
     });
   }
 
