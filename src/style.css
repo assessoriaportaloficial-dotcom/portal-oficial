@@ -1183,3 +1183,15 @@ main {
 .holiday-section p{color:#555;margin:0}
 .holiday-section .holiday-date{display:block;font-size:clamp(36px,6vw,56px);color:#123a5c;margin:8px 0}
 .holiday-name{color:#b20d25;font-weight:700}
+
+.videos-section{background:#0c0c0c;color:#fff;margin:48px calc(50% - 50vw) 0;padding:36px max(24px,calc(50vw - 590px)) 42px}
+.videos-heading{display:flex;justify-content:space-between;align-items:center}
+.videos-heading h2{margin:0;font-size:26px;text-transform:uppercase;border-left:6px solid #b20d25;padding-left:14px}
+.videos-heading a{color:#ccc;text-decoration:none;font-size:14px}
+.videos-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}
+.videos-grid a{position:relative;text-decoration:none;color:#fff}
+.videos-grid img{width:100%;aspect-ratio:3/5;object-fit:cover;border-radius:8px;display:block}
+.videos-grid .play{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;background:#b20d25}
+.videos-grid .play::after{content:"";position:absolute;top:50%;left:54%;transform:translate(-50%,-50%);border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent}
+.videos-grid strong{display:block;margin-top:10px;font-size:15px}
+@media(max-width:700px){.videos-grid{grid-template-columns:repeat(2,1fr)}}

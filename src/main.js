@@ -67,6 +67,15 @@ document.querySelector('#app').innerHTML = `
         <div class="news-grid" id="newsGrid"></div>
         <p class="empty-state" id="emptyState" hidden>Nenhuma notícia encontrada para esta busca.</p>
       </section>
+      <section class="videos-section" aria-label="Vídeos do Portal">
+        <div class="videos-heading"><h2>Vídeos do Portal</h2><a href="https://www.instagram.com/portal__oficial/" target="_blank" rel="noopener noreferrer">Ver no Instagram</a></div>
+        <div class="videos-grid">
+          <a href="https://www.instagram.com/portal__oficial/" target="_blank" rel="noopener noreferrer"><img src="/videos/agente.jpg" alt="Agente baleado por preso" loading="lazy" /><span class="play"></span><strong>Agente baleado por preso</strong></a>
+          <a href="https://www.instagram.com/portal__oficial/" target="_blank" rel="noopener noreferrer"><img src="/videos/funeraria.jpg" alt="Funerária lacrada em Luziânia" loading="lazy" /><span class="play"></span><strong>Funerária lacrada</strong></a>
+          <a href="https://www.instagram.com/portal__oficial/" target="_blank" rel="noopener noreferrer"><img src="/videos/manu.jpg" alt="Manu Bahtidão queimada no show" loading="lazy" /><span class="play"></span><strong>Manu queimada no show</strong></a>
+          <a href="https://www.instagram.com/portal__oficial/" target="_blank" rel="noopener noreferrer"><img src="/videos/br040.jpg" alt="Morte na BR-040" loading="lazy" /><span class="play"></span><strong>Morte na BR-040</strong></a>
+        </div>
+      </section>
       <section class="holiday-section" id="holidaySection" aria-label="Próximo feriado nacional"></section>
     </div>
 
