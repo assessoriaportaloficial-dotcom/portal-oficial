@@ -228,3 +228,14 @@
   .cms-main { padding: 1rem .9rem; }
   .cms-chart { height: 7rem; gap: .3rem; }
 }
+
+/* Audiência (2026-12-22): cards do contador dentro do painel */
+.cms-audience-stats { margin: .75rem 0 0; }
+.cms-panel-card .cms-audience-stats > div { background: #f4f6f9; box-shadow: none; border: 1px solid #dfe4ec; }
+.cms-stats dd.is-text { font-size: 1.05rem; line-height: 1.35; overflow-wrap: anywhere; }
+.cms-audience-note { color: #7a8494; font-size: .85rem; margin: .75rem 0 0; }
+.auth-card .cms-primary-link {
+  display: inline-block; background: #e50914; border: 1px solid #e50914; color: #fff;
+  font-weight: 800; border-radius: .5rem; padding: .6rem .9rem; text-decoration: none;
+}
+.auth-card .cms-primary-link:hover { background: #c20812; }

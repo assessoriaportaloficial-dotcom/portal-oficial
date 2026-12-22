@@ -25,6 +25,23 @@ function button(parent, label, onClick) {
   return element;
 }
 
+const ANALYTICS_URL = 'https://analytics.google.com';
+
+// Audiência (Google Analytics GA4 G-PY1ZC3FW6V, instalado no site em 2026-12-22).
+// Ponto único de busca: quando a leitura via API do Google for autorizada,
+// esta função passa a devolver os números reais neste mesmo formato e os
+// cards do painel se preenchem sozinhos. Até lá, connected=false e valores
+// nulos — nenhum número é inventado.
+async function fetchAudience() {
+  return {
+    connected: false,
+    activeNow: null,
+    visitorsToday: null,
+    visitorsTotal: null,
+    topArticle: null,
+  };
+}
+
 async function loadCategories() {
   const { data, error } = await supabase.from('categories')
     .select('id, name, slug, active, show_in_menu, menu_order').order('menu_order').order('name');
@@ -123,6 +140,53 @@ export function mountEditorialPanel(root, { user, profile }) {
     } catch { /* gráfico é opcional: sem ele, o painel segue normal */ }
   }
 
+  function audienceCards(parent, audience) {
+    const cards = append(parent, 'dl');
+    cards.className = 'cms-stats cms-audience-stats';
+    const pending = 'aguardando autorização do Google';
+    for (const [label, value, sub, isText] of [
+      ['Visitantes agora', audience.activeNow, audience.connected ? 'no site neste momento' : pending, false],
+      ['Visitantes hoje', audience.visitorsToday, audience.connected ? 'desde a meia-noite' : pending, false],
+      ['Total de visitantes', audience.visitorsTotal, audience.connected ? 'desde a instalação do contador' : pending, false],
+      ['Matéria mais lida', audience.topArticle, audience.connected ? 'mais acessada do portal' : pending, true],
+    ]) {
+      const card = append(cards, 'div');
+      append(card, 'dt', label);
+      const dd = append(card, 'dd', value === null || value === undefined ? '—' : String(value));
+      if (isText) dd.className = 'is-text';
+      const note = append(card, 'small', sub); note.className = 'cms-stat-sub';
+    }
+    return cards;
+  }
+
+  function analyticsButton(parent, label = 'Abrir Google Analytics') {
+    const link = append(parent, 'a', label);
+    link.href = ANALYTICS_URL;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.className = 'cms-primary-link';
+    return link;
+  }
+
+  function audience() {
+    changeScreen(async (active) => {
+      const data = await fetchAudience();
+      if (!active()) return;
+      message.textContent = '';
+      markNav('Audiência');
+      const head = append(screen, 'div'); head.className = 'cms-head';
+      append(head, 'h2', 'Audiência');
+      analyticsButton(head);
+      audienceCards(screen, data);
+      const card = append(screen, 'section'); card.className = 'cms-panel-card';
+      append(card, 'h2', 'Contador de visitas instalado');
+      append(card, 'p', 'O contador do Google Analytics já está instalado no site e contando as visitas desde 22/12/2026. Para os números aparecerem aqui dentro do painel, falta autorizar a leitura dos dados na conta do Google — é um passo único.');
+      append(card, 'p', 'Enquanto isso, os números reais já aparecem no Google Analytics: em “Tempo real”, quem está no site agora; em “Relatórios”, quantos acessaram hoje e no total, e quais matérias foram mais lidas.');
+      const actions = append(card, 'div'); actions.className = 'cms-actions';
+      analyticsButton(actions, 'Ver números no Analytics');
+    });
+  }
+
   function dashboard() {
     changeScreen(async (active) => {
       const { data, error } = await supabase.rpc('cms_dashboard');
@@ -146,6 +210,18 @@ export function mountEditorialPanel(root, { user, profile }) {
         append(card, 'dt', label);
         append(card, 'dd', String(value));
         const note = append(card, 'small', sub); note.className = `cms-stat-sub ${subClass}`;
+      }
+      if (admin) {
+        const audienceData = await fetchAudience();
+        if (!active()) return;
+        const audCard = append(screen, 'section'); audCard.className = 'cms-panel-card';
+        const audHead = append(audCard, 'div'); audHead.className = 'cms-head';
+        append(audHead, 'h2', 'Audiência');
+        button(audHead, 'Ver audiência', () => audience()).className = 'cms-primary';
+        audienceCards(audCard, audienceData);
+        if (!audienceData.connected) {
+          append(audCard, 'p', 'Contador instalado e contando no site. Falta autorizar a leitura no Google para os números aparecerem aqui — por enquanto, veja no Analytics.').className = 'cms-audience-note';
+        }
       }
       await renderWeekChart(active);
       if (!active()) return;
@@ -377,6 +453,7 @@ export function mountEditorialPanel(root, { user, profile }) {
   button(navigation, 'Nova notícia', () => openArticle());
   button(navigation, 'Agendadas', () => scheduled());
   if (admin) {
+    button(navigation, 'Audiência', () => audience());
     button(navigation, 'Anúncios do topo', () => placeholder('Anúncios do topo'));
     button(navigation, 'Mais lidas', () => placeholder('Mais lidas'));
     button(navigation, 'Vídeos', () => placeholder('Vídeos'));
