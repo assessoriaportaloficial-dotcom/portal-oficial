@@ -1,5 +1,7 @@
 import { imagePathPattern, latest, slugPattern } from './data.js';
 
+export const siteOrigin = 'https://www.oportaloficial.com.br';
+
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
 export function escapeHtml(value) {
@@ -105,12 +107,14 @@ export function articleMarkup(article) {
   `;
 }
 
-export function articleMetadata(article, origin) {
-  const canonical = new URL(articlePath(article.slug), origin).href;
+export function articleMetadata(article, origin = siteOrigin) {
+  const requestedOrigin = new URL(origin).origin;
+  const canonicalOrigin = requestedOrigin.endsWith('.vercel.app') ? siteOrigin : requestedOrigin;
+  const canonical = new URL(articlePath(article.slug), canonicalOrigin).href;
   const title = article.seo_title || article.title;
   const description = article.seo_description || article.summary || article.subtitle || article.title;
   const cover = coverUrl(article);
-  const image = cover ? new URL(cover, origin).href : null;
+  const image = cover ? new URL(cover, canonicalOrigin).href : null;
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'NewsArticle',
@@ -118,7 +122,7 @@ export function articleMetadata(article, origin) {
     headline: article.title,
     description,
     author: { '@type': article.author_name === 'Portal Oficial' ? 'Organization' : 'Person', name: article.author_name },
-    publisher: { '@type': 'Organization', name: 'Portal Oficial', url: origin },
+    publisher: { '@type': 'Organization', name: 'Portal Oficial', url: canonicalOrigin },
     ...(article.published_at && { datePublished: article.published_at }),
     ...(article.updated_at && { dateModified: article.updated_at }),
     ...(image && { image }),
