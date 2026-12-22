@@ -69,7 +69,7 @@ test('entrega matéria, metadados e mídia pública e respeita despublicação e
   });
 
   const template = async () => '<html><head><title>Portal Oficial</title></head><body><div id="app"></div></body></html>';
-  const handle = publicHandler({ VITE_SUPABASE_URL: backend, VITE_SUPABASE_PUBLISHABLE_KEY: key }, template);
+  const handle = publicHandler({ VITE_SUPABASE_URL: backend, VITE_SUPABASE_PUBLISHABLE_KEY: key, VITE_SITE_URL: 'https://portaloficial.vercel.app' }, template);
   const portal = await serve(t, (req, res) => handle(req, res, publicRoute(req.url)));
   const article = await fetch(`${portal}/noticia/${story.slug}`);
   assert.equal(article.status, 200);
@@ -77,11 +77,18 @@ test('entrega matéria, metadados e mídia pública e respeita despublicação e
   const html = await article.text();
   assert.match(html, /<h1>Notícia de teste<\/h1>/);
   assert.match(html, /property="og:title" content="Título para compartilhar"/);
+  assert.match(html, /rel="canonical" href="https:\/\/www\.oportaloficial\.com\.br\/noticia\/noticia-de-teste"/);
+  assert.match(html, /property="og:url" content="https:\/\/www\.oportaloficial\.com\.br\/noticia\/noticia-de-teste"/);
+  assert.doesNotMatch(html, /portaloficial\.vercel\.app/);
   assert.match(html, /"@type":"NewsArticle"/);
   assert.match(html, /&lt;script&gt;indesejado&lt;\/script&gt;/);
   assert.doesNotMatch(html, /href="javascript:/);
-  assert.match(await (await fetch(`${portal}/sitemap.xml`)).text(), /\/noticia\/noticia-de-teste/);
-  assert.match(await (await fetch(`${portal}/robots.txt`)).text(), /Disallow: \/admin/);
+  const sitemap = await (await fetch(`${portal}/sitemap.xml`)).text();
+  assert.match(sitemap, /https:\/\/www\.oportaloficial\.com\.br\/noticia\/noticia-de-teste/);
+  assert.doesNotMatch(sitemap, /vercel\.app/);
+  const robots = await (await fetch(`${portal}/robots.txt`)).text();
+  assert.match(robots, /Disallow: \/admin/);
+  assert.match(robots, /Sitemap: https:\/\/www\.oportaloficial\.com\.br\/sitemap\.xml/);
   const image = await fetch(`${portal}/midia/${path}`);
   assert.equal(image.status, 200);
   assert.equal(image.headers.get('Content-Type'), 'image/png');
