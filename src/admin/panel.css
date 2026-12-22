@@ -239,3 +239,15 @@
   font-weight: 800; border-radius: .5rem; padding: .6rem .9rem; text-decoration: none;
 }
 .auth-card .cms-primary-link:hover { background: #c20812; }
+
+/* Blocos editáveis ligados ao banco (2026-12-22) */
+.cms-block-warning { background: #fff4e5; border: 1px solid #f0c36d; border-radius: .6rem; padding: .8rem 1rem; color: #6b4e00; }
+.cms-block-fields { grid-template-columns: minmax(0, 1fr); }
+.cms-block-fields > label { display: grid; gap: .3rem; font-weight: 600; }
+.cms-block-fields input, .cms-block-fields select { min-height: 44px; padding: .55rem .7rem; border: 1px solid #c6cedb; border-radius: .4rem; font: inherit; font-weight: 400; background: #fff; box-sizing: border-box; width: 100%; }
+.cms-block-rows { display: grid; gap: .8rem; }
+.cms-block-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .7rem; align-items: end; background: #f8fafc; border: 1px solid #dfe4ec; border-radius: .6rem; padding: .8rem; }
+.cms-block-row label { display: grid; gap: .3rem; font-weight: 600; }
+.cms-block-row .cms-ad-preview { grid-column: 1 / -1; }
+.cms-row-tools { align-self: end; }
+.cms-block-fields button:disabled { opacity: .5; cursor: not-allowed; }
