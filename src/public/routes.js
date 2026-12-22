@@ -43,6 +43,75 @@ function renderTicker(items) {
   track._tickerFrame = requestAnimationFrame(step);
 }
 
+function nextHoliday() {
+  const easter = (year) => {
+    const a = year % 19, b = Math.floor(year / 100), cc = year % 100;
+    const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+    const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(cc / 4), k = cc % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+    const m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const month = Math.floor((h + l - 7 * m + 114) / 31);
+    const day = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(year, month - 1, day);
+  };
+  const national = (year) => {
+    const pascoa = easter(year);
+    const shift = (days) => { const d = new Date(pascoa); d.setDate(d.getDate() + days); return d; };
+    return [
+      [new Date(year, 0, 1), 'Confraternização Universal'],
+      [shift(-47), 'Carnaval'],
+      [shift(-2), 'Sexta-feira Santa'],
+      [new Date(year, 3, 21), 'Tiradentes'],
+      [new Date(year, 4, 1), 'Dia do Trabalhador'],
+      [shift(60), 'Corpus Christi'],
+      [new Date(year, 8, 7), 'Independência do Brasil'],
+      [new Date(year, 9, 12), 'Nossa Senhora Aparecida'],
+      [new Date(year, 10, 2), 'Finados'],
+      [new Date(year, 10, 15), 'Proclamação da República'],
+      [new Date(year, 10, 20), 'Dia da Consciência Negra'],
+      [new Date(year, 11, 25), 'Natal'],
+    ];
+  };
+  const local = {
+    'Novo Gama': (year) => [[new Date(year, 11, 15), 'Aniversário de Novo Gama'], [new Date(year, 6, 28), 'Fundação da Cidade de Goiás (estadual)']],
+    'Brasília': (year) => [[new Date(year, 3, 21), 'Aniversário de Brasília'], [new Date(year, 10, 30), 'Dia do Evangélico (DF)']],
+    'Goiânia': (year) => [[new Date(year, 9, 24), 'Aniversário de Goiânia'], [new Date(year, 6, 28), 'Fundação da Cidade de Goiás (estadual)']],
+    'São Paulo': (year) => [[new Date(year, 0, 25), 'Aniversário de São Paulo'], [new Date(year, 6, 9), 'Revolução Constitucionalista (estadual)']],
+    'Rio de Janeiro': (year) => [[new Date(year, 2, 1), 'Aniversário do Rio de Janeiro'], [new Date(year, 3, 23), 'Dia de São Jorge (estadual)']],
+    'Curitiba': (year) => [[new Date(year, 2, 29), 'Aniversário de Curitiba']],
+  };
+  const cities = ['Brasil', ...Object.keys(local)];
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const section = get('#holidaySection');
+  const render = (city, expanded = false) => {
+    const years = [today.getFullYear(), today.getFullYear() + 1];
+    let all = years.flatMap((year) => [...national(year), ...(local[city] ? local[city](year) : [])]);
+    const seen = new Set();
+    all = all.filter(([date, name]) => {
+      const key = `${date.toDateString()}${name}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return date >= today;
+    }).sort((x, y) => x[0] - y[0]);
+    const [date, name] = all[0];
+    const days = Math.round((date - today) / 86400000);
+    const when = days === 0 ? 'é hoje!' : days === 1 ? 'é amanhã!' : `faltam ${days} dias`;
+    const label = date.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' });
+    const weekday = date.toLocaleDateString('pt-BR', { weekday: 'long' });
+    const list = expanded ? `<ul class="holiday-list">${all.slice(0, 14).map(([d, n]) => `<li><strong>${d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</strong> ${n} <span>${d.toLocaleDateString('pt-BR', { weekday: 'long' })}</span></li>`).join('')}</ul>` : '';
+    section.innerHTML = `
+      <h2>Saiba qual o próximo feriado nacional</h2>
+      <div class="holiday-tabs">${cities.map((item) => `<button type="button" data-city="${item}" class="${item === city ? 'is-active' : ''}">${item}</button>`).join('')}<button type="button" data-more="1" class="holiday-more">${expanded ? 'ver menos' : 'veja mais feriados ↗'}</button></div>
+      <p>próximo feriado ${city === 'Brasil' ? 'nacional' : `em ${city}`} é</p>
+      <strong class="holiday-date">${label}</strong>
+      <span class="holiday-name">${name} • ${weekday} • ${when}</span>
+      ${list}`;
+    section.querySelectorAll('[data-city]').forEach((button) => button.addEventListener('click', () => render(button.dataset.city, expanded)));
+    section.querySelector('[data-more]').addEventListener('click', () => render(city, !expanded));
+  };
+  render('Brasil');
+}
+
 function renderHome(items, featured) {
   const lead = featured?.id ? featured : items[0];
   const secondary = items.filter((item) => item.id !== lead?.id);
@@ -73,6 +142,7 @@ function renderHome(items, featured) {
   get('#newsGrid').innerHTML = secondary.length
     ? secondary.slice(0, 4).map(newsCard).join('')
     : '<p class="empty-state">Nenhuma outra notícia publicada.</p>';
+  nextHoliday();
   get('#homePage').hidden = false;
 }
 
