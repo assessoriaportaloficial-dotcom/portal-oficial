@@ -69,12 +69,12 @@ document.querySelector('#app').innerHTML = `
       </section>
       <section class="videos-section" aria-label="Vídeos do Portal">
         <div class="videos-heading"><h2>Vídeos do Portal</h2><a href="https://www.instagram.com/portal__oficial/" target="_blank" rel="noopener noreferrer">Ver no Instagram</a></div>
-        <div class="videos-grid">
+        <div class="videos-scroll"><div class="videos-grid">
           <a href="https://www.instagram.com/reel/DgawDV1qQv_/" target="_blank" rel="noopener noreferrer"><img src="/videos/viral-1milhao.jpg" alt="Vídeo com mais de 1 milhão de visualizações" loading="lazy" /><span class="play"></span><strong>Mais de 1 milhão de visualizações</strong></a>
           <a href="https://www.instagram.com/portal__oficial/" target="_blank" rel="noopener noreferrer"><img src="/videos/carlinhos.jpg" alt="Carlinhos do Mangão: a trajetória" loading="lazy" /><span class="play"></span><strong>Carlinhos do Mangão: a trajetória</strong></a>
           <a href="https://www.instagram.com/portal__oficial/" target="_blank" rel="noopener noreferrer"><img src="/videos/agente.jpg" alt="Agente baleado por preso" loading="lazy" /><span class="play"></span><strong>Agente baleado por preso</strong></a>
           <a href="https://www.instagram.com/portal__oficial/" target="_blank" rel="noopener noreferrer"><img src="/videos/funeraria.jpg" alt="Funerária lacrada em Luziânia" loading="lazy" /><span class="play"></span><strong>Funerária lacrada</strong></a>
-        </div>
+        </div><span class="videos-arrow" aria-hidden="true">›</span></div>
       </section>
       <section class="holiday-section" id="holidaySection" aria-label="Próximo feriado nacional"></section>
     </div>
