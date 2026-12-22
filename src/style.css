@@ -1169,3 +1169,17 @@ main {
 .footer-tagline{margin:22px 0 0;font-size:13px;color:#bbb}
 
 .footer-brand .brand-wordmark span{color:#fff}
+
+.holiday-section{max-width:1180px;margin:48px auto 0;padding:0 24px;text-align:center}
+.holiday-section h2{text-align:left;font-size:22px;letter-spacing:.02em;text-transform:uppercase}
+.holiday-tabs{display:flex;background:#eee;margin:18px 0 28px}
+.holiday-tabs button{padding:14px 26px;font-weight:700;color:#333;border:0;background:transparent;cursor:pointer;font-size:15px}
+.holiday-tabs button.is-active{border-bottom:3px solid #b20d25;background:#dbe7ee}
+.holiday-tabs .holiday-more{margin-left:auto;color:#123a5c}
+.holiday-list{text-align:left;max-width:640px;margin:28px auto 0;padding:0;list-style:none}
+.holiday-list li{padding:10px 4px;border-bottom:1px solid #eee;display:flex;gap:12px}
+.holiday-list strong{font-size:15px;color:#123a5c;margin:0;min-width:76px}
+.holiday-list span{margin-left:auto;color:#777;text-transform:capitalize}
+.holiday-section p{color:#555;margin:0}
+.holiday-section .holiday-date{display:block;font-size:clamp(36px,6vw,56px);color:#123a5c;margin:8px 0}
+.holiday-name{color:#b20d25;font-weight:700}

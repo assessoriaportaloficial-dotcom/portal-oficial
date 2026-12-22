@@ -67,6 +67,7 @@ document.querySelector('#app').innerHTML = `
         <div class="news-grid" id="newsGrid"></div>
         <p class="empty-state" id="emptyState" hidden>Nenhuma notícia encontrada para esta busca.</p>
       </section>
+      <section class="holiday-section" id="holidaySection" aria-label="Próximo feriado nacional"></section>
     </div>
 
     <section class="category-page" id="categoryPage" hidden>
