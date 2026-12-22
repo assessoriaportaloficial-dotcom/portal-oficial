@@ -1195,3 +1195,11 @@ main {
 .videos-grid .play::after{content:"";position:absolute;top:50%;left:54%;transform:translate(-50%,-50%);border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent}
 .videos-grid strong{display:block;margin-top:10px;font-size:15px}
 @media(max-width:700px){.videos-scroll{position:relative}.videos-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;-webkit-overflow-scrolling:touch}.videos-grid a{flex:0 0 62%;scroll-snap-align:start}.videos-arrow{position:absolute;right:-6px;top:38%;width:38px;height:38px;border-radius:50%;background:#b20d25;color:#fff;font-size:30px;line-height:34px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.5);animation:videos-nudge 1.2s ease-in-out infinite;pointer-events:none}@keyframes videos-nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}}
+
+.most-read{max-width:1180px;margin:48px auto 0;padding:0 24px}
+.most-read h2{font-size:26px;text-transform:uppercase;border-left:6px solid #b20d25;padding-left:14px}
+.most-read ol{list-style:none;counter-reset:mostread;padding:0;margin:10px 0 0}
+.most-read li{counter-increment:mostread;display:flex;gap:22px;align-items:center;padding:16px 0;border-bottom:1px solid #eee}
+.most-read li::before{content:counter(mostread);font-size:52px;font-weight:900;color:#b20d25;line-height:1;min-width:44px;text-align:center}
+.most-read a{color:#222;text-decoration:none;font-size:20px;font-weight:800}
+.most-read a:hover{text-decoration:underline}

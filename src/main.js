@@ -67,6 +67,7 @@ document.querySelector('#app').innerHTML = `
         <div class="news-grid" id="newsGrid"></div>
         <p class="empty-state" id="emptyState" hidden>Nenhuma notícia encontrada para esta busca.</p>
       </section>
+      <section class="most-read" id="mostRead" aria-label="Mais lidas"></section>
       <section class="videos-section" aria-label="Vídeos do Portal">
         <div class="videos-heading"><h2>Vídeos do Portal</h2><a href="https://www.instagram.com/portal__oficial/" target="_blank" rel="noopener noreferrer">Ver no Instagram</a></div>
         <div class="videos-scroll"><div class="videos-grid" id="videosGrid"></div><span class="videos-arrow" aria-hidden="true">›</span></div>
