@@ -34,9 +34,17 @@ async function loadCategories() {
 
 export function mountEditorialPanel(root, { user, profile }) {
   root.innerHTML = `
-    <nav class="cms-nav" aria-label="Área editorial"></nav>
-    <p class="cms-message" role="status"></p>
-    <div class="cms-screen"></div>
+    <div class="cms-shell">
+      <aside class="cms-sidebar">
+        <div class="cms-brand">PORTAL <span>OFICIAL</span></div>
+        <div class="cms-brand-sub">Painel administrativo</div>
+        <nav class="cms-nav" aria-label="Área editorial"></nav>
+      </aside>
+      <div class="cms-main">
+        <p class="cms-message" role="status"></p>
+        <div class="cms-screen"></div>
+      </div>
+    </div>
   `;
 
   const navigation = root.querySelector('nav');
@@ -47,6 +55,10 @@ export function mountEditorialPanel(root, { user, profile }) {
   let revision = 0;
   let cleanup;
   let busy = false;
+  const filters = { q: '', status: '', category: '' };
+  function markNav(label) {
+    for (const b of navigation.querySelectorAll('button')) b.classList.toggle('is-active', b.textContent === label);
+  }
 
   function changeScreen(load, { confirmDiscard = true } = {}) {
     if (busy || (confirmDiscard && cleanup?.dirty() && !window.confirm('Descartar alterações sem salvar?'))) return;
@@ -80,17 +92,28 @@ export function mountEditorialPanel(root, { user, profile }) {
       if (!active()) return;
       if (error) throw error;
       message.textContent = '';
-      append(screen, 'h2', 'Visão geral');
+      markNav('Visão geral');
+      const head = append(screen, 'div'); head.className = 'cms-head';
+      append(head, 'h2', 'Visão geral');
+      button(head, '+ Nova notícia', () => openArticle()).className = 'cms-primary';
       const cards = append(screen, 'dl');
       cards.className = 'cms-stats';
       for (const [label, value] of [
-        ['Publicadas', data.published], ['Rascunhos', data.draft], ['Em revisão', data.review],
-        ['Agendadas', data.scheduled], ['Publicadas hoje', data.today],
+        ['Publicadas', data.published], ['Publicadas hoje', data.today],
+        ['Agendadas', data.scheduled], ['Rascunhos', data.draft], ['Em revisão', data.review],
       ]) {
         const card = append(cards, 'div');
         append(card, 'dt', label);
         append(card, 'dd', String(value));
       }
+      append(screen, 'h2', 'Ações rápidas');
+      const quick = append(screen, 'div'); quick.className = 'cms-quick';
+      button(quick, 'Nova notícia', () => openArticle());
+      button(quick, 'Buscar notícia', () => articles());
+      button(quick, 'Ver agendadas', () => scheduled());
+      button(quick, 'Anúncios do topo', () => placeholder('Anúncios do topo'));
+      button(quick, 'Ordenar Mais lidas', () => placeholder('Mais lidas'));
+      const site = append(quick, 'a', 'Ver site'); site.href = 'https://www.oportaloficial.com.br'; site.target = '_blank'; site.rel = 'noopener noreferrer'; site.className = 'cms-link-button';
       append(screen, 'h2', 'Notícias por categoria');
       const categories = append(screen, 'ul');
       categories.className = 'cms-list';
@@ -100,7 +123,7 @@ export function mountEditorialPanel(root, { user, profile }) {
         append(row, 'strong', String(category.total));
       }
       if (!data.categories.length) append(categories, 'li', 'Nenhuma categoria cadastrada.');
-      append(screen, 'h2', 'Últimas notícias cadastradas');
+      append(screen, 'h2', 'Últimas notícias');
       if (data.latest.length) ArticleList(data.latest, false);
       else append(screen, 'p', 'Nenhuma notícia cadastrada.');
     });
@@ -108,23 +131,95 @@ export function mountEditorialPanel(root, { user, profile }) {
 
   function articles(nextPage = 0, notice = '', confirmDiscard = true) {
     changeScreen(async (active) => {
-      const { data, count, error } = await supabase.from('articles')
-        .select('id, title, status, featured, visible_at, created_at', { count: 'exact' })
+      const cats = await loadCategories().catch(() => []);
+      let query = supabase.from('articles')
+        .select('id, title, status, featured, visible_at, created_at, category_id', { count: 'exact' });
+      if (filters.q) query = query.ilike('title', `%${filters.q}%`);
+      if (filters.status) query = query.eq('status', filters.status);
+      if (filters.category) query = query.eq('category_id', filters.category);
+      const { data, count, error } = await query
         .order('created_at', { ascending: false }).order('id')
         .range(nextPage * pageSize, (nextPage + 1) * pageSize - 1);
       if (!active()) return;
       if (error) throw error;
       page = nextPage;
       message.textContent = notice;
-      append(screen, 'h2', 'Notícias');
-      button(screen, 'Nova notícia', () => openArticle());
+      markNav('Notícias');
+      const head = append(screen, 'div'); head.className = 'cms-head';
+      append(head, 'h2', 'Notícias');
+      button(head, '+ Nova notícia', () => openArticle()).className = 'cms-primary';
+      const form = append(screen, 'form'); form.className = 'cms-filters';
+      form.innerHTML = `
+        <label>Buscar <input name="q" type="search" placeholder="Título da notícia"></label>
+        <label>Status <select name="status">
+          <option value="">Todos</option><option value="published">Publicada</option>
+          <option value="scheduled">Agendada</option><option value="draft">Rascunho</option>
+          <option value="in_review">Em revisão</option></select></label>
+        <label>Categoria <select name="category"><option value="">Todas</option></select></label>
+        <div class="cms-actions"><button type="submit">Filtrar</button><button type="button" data-clear>Limpar</button></div>`;
+      form.elements.q.value = filters.q;
+      form.elements.status.value = filters.status;
+      for (const c of cats) { const o = append(form.elements.category, 'option', c.name); o.value = c.id; }
+      form.elements.category.value = filters.category;
+      form.addEventListener('submit', (e) => { e.preventDefault();
+        filters.q = form.elements.q.value.trim(); filters.status = form.elements.status.value;
+        filters.category = form.elements.category.value; articles(0, '', false); });
+      form.querySelector('[data-clear]').addEventListener('click', () => {
+        filters.q = filters.status = filters.category = ''; articles(0, '', false); });
       if (data.length) ArticleList(data, true);
-      else append(screen, 'p', 'Nenhuma notícia nesta página.');
+      else append(screen, 'p', 'Nenhuma notícia encontrada.');
       const controls = append(screen, 'div');
       controls.className = 'cms-actions';
-      if (page) button(controls, 'Anterior', () => articles(page - 1));
-      if ((page + 1) * pageSize < count) button(controls, 'Próxima', () => articles(page + 1));
+      if (page) button(controls, 'Anterior', () => articles(page - 1, '', false));
+      if ((page + 1) * pageSize < count) button(controls, 'Próxima', () => articles(page + 1, '', false));
     }, { confirmDiscard });
+  }
+
+  function scheduled() {
+    changeScreen(async (active) => {
+      const { data, error } = await supabase.from('articles')
+        .select('id, title, status, featured, visible_at, created_at')
+        .eq('status', 'scheduled').gt('visible_at', new Date().toISOString())
+        .order('visible_at', { ascending: true }).limit(50);
+      if (!active()) return;
+      if (error) throw error;
+      message.textContent = '';
+      markNav('Agendadas');
+      const head = append(screen, 'div'); head.className = 'cms-head';
+      append(head, 'h2', 'Agendadas');
+      button(head, '+ Nova notícia', () => openArticle()).className = 'cms-primary';
+      append(screen, 'p', 'Matérias programadas para entrar no site, na ordem de publicação.');
+      if (data.length) ArticleList(data, true);
+      else append(screen, 'p', 'Nenhuma matéria agendada no momento.');
+    });
+  }
+
+  function placeholder(name) {
+    changeScreen(async () => {
+      message.textContent = '';
+      markNav(name);
+      append(screen, 'h2', name);
+      if (name === 'Anúncios do topo') {
+        append(screen, 'p', 'Artes atuais no topo do site, nesta ordem:');
+        const list = append(screen, 'ul'); list.className = 'cms-list';
+        for (const [label, src] of [
+          ['Prefeitura de Novo Gama — cidade segura', '/anuncios/novo-gama-cidade-segura.jpg'],
+          ['Câmara Municipal de Novo Gama', '/anuncios/camara-novo-gama-v2.jpg'],
+          ['SUA MARCA AQUI', '/anuncios/sua-marca-aqui.jpg'],
+        ]) {
+          const row = append(list, 'li');
+          const info = append(row, 'div'); append(info, 'strong', label);
+          const img = append(info, 'img'); img.src = src; img.alt = label; img.className = 'cms-ad-preview';
+        }
+        append(screen, 'p', 'Para trocar as artes direto por aqui, falta ligar esta tela ao banco de dados (próxima etapa). Por enquanto, peça a troca no chat que ela é publicada no código.');
+      } else if (name === 'Mais lidas') {
+        append(screen, 'p', 'Hoje o bloco “Mais lidas” da capa segue as matérias recentes. Para você ordenar quem fica no topo direto por aqui, falta ligar esta tela ao banco de dados (próxima etapa).');
+      } else if (name === 'Vídeos') {
+        append(screen, 'p', 'Os vídeos da capa vêm dos reels do Instagram @portal__oficial. Para atualizar a lista direto por aqui, falta ligar esta tela ao banco de dados (próxima etapa).');
+      } else {
+        append(screen, 'p', 'Configurações do site (nome, redes sociais, contato) entram aqui na próxima etapa, ligadas ao banco de dados.');
+      }
+    });
   }
 
   function openArticle(id) {
@@ -146,6 +241,7 @@ export function mountEditorialPanel(root, { user, profile }) {
       const items = await loadCategories();
       if (!active()) return;
       message.textContent = notice;
+      markNav('Categorias');
       append(screen, 'h2', 'Categorias');
       const form = append(screen, 'form');
       form.className = 'cms-form';
@@ -224,6 +320,7 @@ export function mountEditorialPanel(root, { user, profile }) {
       });
       if (active()) {
         cleanup = mounted;
+        markNav('Equipe');
         if (notice) message.textContent = notice;
       }
     }, { confirmDiscard: !notice });
@@ -231,9 +328,15 @@ export function mountEditorialPanel(root, { user, profile }) {
 
   button(navigation, 'Visão geral', dashboard);
   button(navigation, 'Notícias', () => articles());
+  button(navigation, 'Nova notícia', () => openArticle());
+  button(navigation, 'Agendadas', () => scheduled());
   if (admin) {
+    button(navigation, 'Anúncios do topo', () => placeholder('Anúncios do topo'));
+    button(navigation, 'Mais lidas', () => placeholder('Mais lidas'));
+    button(navigation, 'Vídeos', () => placeholder('Vídeos'));
     button(navigation, 'Categorias', () => categories());
     button(navigation, 'Equipe', () => staff());
+    button(navigation, 'Configurações', () => placeholder('Configurações'));
   }
   dashboard();
 

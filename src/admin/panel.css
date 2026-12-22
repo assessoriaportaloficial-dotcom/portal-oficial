@@ -163,3 +163,42 @@
 @media (max-width: 74rem) {
   .editorial-active .auth-card { margin-inline: .75rem; }
 }
+
+/* Painel novo (2026-12-22): menu lateral preto/vermelho */
+.editorial-active .auth-card { max-width: 80rem; padding: 0; overflow: hidden; }
+.cms-shell { display: grid; grid-template-columns: 15rem minmax(0, 1fr); min-height: 70vh; }
+.cms-sidebar { background: #0b0b0d; color: #fff; padding: 1.25rem 1rem; }
+.cms-brand { font-weight: 900; font-size: 1.15rem; letter-spacing: .02em; }
+.cms-brand span { color: #e50914; }
+.cms-brand-sub { color: #9a9aa3; font-size: .8rem; margin: .15rem 0 1.25rem; }
+.cms-sidebar .cms-nav { display: grid; gap: .35rem; border: 0; padding: 0; }
+.cms-sidebar .cms-nav button {
+  text-align: left; background: transparent; color: #e8e8ec; border: 0;
+  padding: .65rem .8rem; border-radius: .5rem; font: inherit; cursor: pointer;
+}
+.cms-sidebar .cms-nav button:hover { background: #1c1c21; }
+.cms-sidebar .cms-nav button.is-active { background: #e50914; color: #fff; font-weight: 700; }
+.cms-main { padding: 1.25rem; min-width: 0; }
+.cms-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.cms-head h2 { margin: 0; }
+.auth-card .cms-primary { background: #e50914; border-color: #e50914; color: #fff; font-weight: 800; }
+.cms-stats > div { background: #17171b; border-color: #26262c; color: #fff; border-radius: .75rem; }
+.cms-stats dt { color: #9a9aa3; font-size: .85rem; }
+.cms-stats dd { color: #fff; font-size: 2rem; font-weight: 900; }
+.cms-quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .6rem; margin: 1rem 0; }
+.cms-quick button, .cms-link-button {
+  background: #f2f2f4; border: 1px solid #dedee2; border-radius: .6rem;
+  padding: .8rem; font: inherit; text-align: left; color: #111; text-decoration: none; cursor: pointer;
+}
+.cms-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem; align-items: end; margin: 1rem 0; }
+.cms-filters label { display: grid; gap: .3rem; font-weight: 600; }
+.cms-filters input, .cms-filters select { min-height: 44px; padding: .55rem .7rem; border: 1px solid #777; border-radius: .4rem; font: inherit; }
+.cms-ad-preview { display: block; width: 100%; max-width: 34rem; margin-top: .5rem; border-radius: .4rem; }
+@media (max-width: 48rem) {
+  .cms-shell { grid-template-columns: minmax(0, 1fr); }
+  .cms-sidebar { padding: .9rem; }
+  .cms-brand-sub { margin-bottom: .7rem; }
+  .cms-sidebar .cms-nav { display: flex; flex-wrap: wrap; }
+  .cms-sidebar .cms-nav button { padding: .5rem .7rem; }
+  .cms-main { padding: 1rem .9rem; }
+}
