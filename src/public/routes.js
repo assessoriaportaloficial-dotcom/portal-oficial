@@ -1,5 +1,6 @@
 import { latest, publicSource, slugPattern } from './data.js';
-import { articleMarkup, articleMetadata, articlePath, categoryPath, coverMarkup, escapeHtml, metaMarkup, siteOrigin  } from './markup.js';
+import { initAdCarousels, normalizeBlocks } from '../site-blocks.js';
+import { articleMarkup, articleMetadata, articlePath, categoryPath, coverMarkup, escapeHtml, metaMarkup, siteOrigin } from './markup.js';
 import './news.css';
 
 const source = publicSource(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
@@ -112,17 +113,66 @@ function nextHoliday() {
   render('Brasil');
 }
 
+// Blocos editáveis no painel (site_blocks). Banco vazio/ausente/fora do ar
+// = site exatamente como hoje (fallback em src/site-blocks.js).
+let blocksPromise = null;
+function loadBlocks() {
+  blocksPromise ??= source.blocks().then(normalizeBlocks).catch(() => normalizeBlocks([]));
+  return blocksPromise;
+}
+
+async function applyBlocks() {
+  const blocks = await loadBlocks();
+  const activeAds = blocks.topAds.filter((ad) => ad.active);
+  if (activeAds.length) {
+    document.querySelectorAll('.ad-carousel').forEach((carousel) => {
+      carousel.innerHTML = activeAds.map((ad, index) => {
+        const img = `<img class="ad-slide${index === 0 ? ' is-active' : ''}" src="${escapeHtml(ad.image_url)}" alt="${escapeHtml(ad.alt || ad.label)}"${index === 0 ? '' : ' aria-hidden="true"'} />`;
+        return ad.link_url
+          ? `<a class="ad-slide-link" href="${escapeHtml(ad.link_url)}" target="_blank" rel="noopener noreferrer sponsored">${img}</a>`
+          : img;
+      }).join('');
+    });
+    initAdCarousels();
+  }
+  const label = get('.ticker-label');
+  if (label && blocks.settings.ticker_label) label.textContent = blocks.settings.ticker_label;
+  document.querySelectorAll('a[href*="instagram.com/portal__oficial"]').forEach((a) => { a.href = blocks.settings.instagram_url; });
+  document.querySelectorAll('a[href*="youtube.com/@portaloficial"]').forEach((a) => { a.href = blocks.settings.youtube_url; });
+  return blocks;
+}
+
 async function loadVideos() {
   try {
-    const response = await fetch('/videos/todos.json');
-    if (!response.ok) return;
-    const videos = await response.json();
+    const blocks = await loadBlocks();
+    let videos = blocks.videos.filter((video) => video.active);
+    if (!videos.length) {
+      const response = await fetch('/videos/todos.json');
+      if (!response.ok) return;
+      videos = (await response.json()).map((video) => ({
+        ...video, cover_url: `/videos/todos/${video.id}.jpg`,
+      }));
+    }
     get('#videosGrid').innerHTML = videos.map((video) => `
       <a href="${escapeHtml(video.url)}" target="_blank" rel="noopener noreferrer">
-        <img src="/videos/todos/${escapeHtml(video.id)}.jpg" alt="${escapeHtml(video.title)}" loading="lazy" />
+        <img src="${escapeHtml(video.cover_url)}" alt="${escapeHtml(video.title)}" loading="lazy" />
         <span class="play"></span><strong>${escapeHtml(video.title)}</strong>
       </a>`).join('');
   } catch { /* mantém bloco vazio */ }
+}
+
+async function renderMostRead(fallbackItems) {
+  const render = (items) => {
+    get('#mostRead').innerHTML = `<h2>Mais lidas</h2><ol>${items.map((item) => `<li>${storyLink(item)}</li>`).join('')}</ol>`;
+  };
+  render(fallbackItems);
+  try {
+    const { mostReadSlugs } = await loadBlocks();
+    if (!mostReadSlugs.length) return; // sem ordem definida no painel: recentes, como hoje
+    const chosen = (await Promise.all(mostReadSlugs.map((slug) => source.article(slug).catch(() => null))))
+      .filter(Boolean).map((item) => ({ slug: item.slug, title: item.title }));
+    if (chosen.length) render(chosen);
+  } catch { /* mantém o fallback */ }
 }
 
 function renderHome(items, featured) {
@@ -156,8 +206,7 @@ function renderHome(items, featured) {
     ? secondary.slice(0, 4).map(newsCard).join('')
     : '<p class="empty-state">Nenhuma outra notícia publicada.</p>';
 
-  const mostRead = [lead, ...secondary].filter(Boolean).slice(0, 5);
-  get('#mostRead').innerHTML = `<h2>Mais lidas</h2><ol>${mostRead.map((item) => `<li>${storyLink(item)}</li>`).join('')}</ol>`;
+  renderMostRead([lead, ...secondary].filter(Boolean).slice(0, 5));
   nextHoliday();
   loadVideos();
   get('#homePage').hidden = false;
@@ -389,5 +438,6 @@ export function mountPublicNews(closePanels) {
     closePanels();
     renderRoute();
   });
+  applyBlocks().catch(() => {});
   renderRoute();
 }

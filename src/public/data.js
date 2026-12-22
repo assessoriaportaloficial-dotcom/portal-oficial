@@ -86,5 +86,10 @@ export function publicSource(url, key) {
     return rest('public_article_cards', { select: 'slug,updated_at', order: 'id', limit, offset });
   }
 
-  return { categories, list, article, media, sitemapArticles };
+  async function blocks() {
+    if (useDemo) return [];
+    return rest('site_blocks', { select: 'key,data' });
+  }
+
+  return { categories, list, article, media, sitemapArticles, blocks };
 }

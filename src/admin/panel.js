@@ -1,4 +1,5 @@
 import { supabase } from '../supabase.js';
+import { defaultSettings, defaultTopAds, normalizeMostRead, normalizeSettings, normalizeTopAds, normalizeVideos } from '../site-blocks.js';
 import './panel.css';
 
 const pageSize = 20;
@@ -231,8 +232,8 @@ export function mountEditorialPanel(root, { user, profile }) {
       button(quick, 'Nova notícia', () => openArticle());
       button(quick, 'Buscar notícia', () => articles());
       button(quick, 'Ver agendadas', () => scheduled());
-      button(quick, 'Anúncios do topo', () => placeholder('Anúncios do topo'));
-      button(quick, 'Ordenar Mais lidas', () => placeholder('Mais lidas'));
+      button(quick, 'Anúncios do topo', () => siteBlock('top_ads'));
+      button(quick, 'Ordenar Mais lidas', () => siteBlock('most_read'));
       const site = append(quick, 'a', 'Ver site'); site.href = 'https://www.oportaloficial.com.br'; site.target = '_blank'; site.rel = 'noopener noreferrer'; site.className = 'cms-link-button';
       const catCard = append(screen, 'section'); catCard.className = 'cms-panel-card';
       append(catCard, 'h2', 'Notícias por categoria');
@@ -316,32 +317,169 @@ export function mountEditorialPanel(root, { user, profile }) {
     });
   }
 
-  function placeholder(name) {
-    changeScreen(async () => {
-      message.textContent = '';
-      markNav(name);
-      append(screen, 'h2', name);
-      if (name === 'Anúncios do topo') {
-        append(screen, 'p', 'Artes atuais no topo do site, nesta ordem:');
-        const list = append(screen, 'ul'); list.className = 'cms-list';
-        for (const [label, src] of [
-          ['Prefeitura de Novo Gama — cidade segura', '/anuncios/novo-gama-cidade-segura.jpg'],
-          ['Câmara Municipal de Novo Gama', '/anuncios/camara-novo-gama-v2.jpg'],
-          ['SUA MARCA AQUI', '/anuncios/sua-marca-aqui.jpg'],
-        ]) {
-          const row = append(list, 'li');
-          const info = append(row, 'div'); append(info, 'strong', label);
-          const img = append(info, 'img'); img.src = src; img.alt = label; img.className = 'cms-ad-preview';
-        }
-        append(screen, 'p', 'Para trocar as artes direto por aqui, falta ligar esta tela ao banco de dados (próxima etapa). Por enquanto, peça a troca no chat que ela é publicada no código.');
-      } else if (name === 'Mais lidas') {
-        append(screen, 'p', 'Hoje o bloco “Mais lidas” da capa segue as matérias recentes. Para você ordenar quem fica no topo direto por aqui, falta ligar esta tela ao banco de dados (próxima etapa).');
-      } else if (name === 'Vídeos') {
-        append(screen, 'p', 'Os vídeos da capa vêm dos reels do Instagram @portal__oficial. Para atualizar a lista direto por aqui, falta ligar esta tela ao banco de dados (próxima etapa).');
-      } else {
-        append(screen, 'p', 'Configurações do site (nome, redes sociais, contato) entram aqui na próxima etapa, ligadas ao banco de dados.');
+  const blockTitles = { top_ads: 'Anúncios do topo', most_read: 'Mais lidas', videos: 'Vídeos', settings: 'Configurações' };
+
+  async function loadBlock(key) {
+    const { data, error } = await supabase.from('site_blocks').select('key, data').eq('key', key).maybeSingle();
+    if (error) return { data: null, missing: true };
+    return { data: data?.data ?? null, missing: false };
+  }
+
+  function siteBlock(key, notice = '') {
+    changeScreen(async (active) => {
+      const title = blockTitles[key];
+      const { data, missing } = await loadBlock(key);
+      let recent = [];
+      if (key === 'most_read') {
+        const { data: rows } = await supabase.from('articles')
+          .select('slug, title, status, visible_at')
+          .in('status', ['published', 'scheduled']).lte('visible_at', new Date().toISOString())
+          .order('visible_at', { ascending: false }).limit(60);
+        recent = rows || [];
       }
-    });
+      let videoSeed = [];
+      if (key === 'videos' && !normalizeVideos(data).length) {
+        try { videoSeed = await (await fetch('/videos/todos.json')).json(); } catch { videoSeed = []; }
+      }
+      if (!active()) return;
+      message.textContent = notice;
+      markNav(title);
+      append(screen, 'h2', title);
+      if (missing) {
+        append(screen, 'p', 'Esta tela ainda não está ligada ao banco: falta rodar o SQL da tabela site_blocks no Supabase (uma vez só). Os valores abaixo são os atuais do site; o botão Salvar fica desligado até o SQL ser aplicado.').className = 'cms-block-warning';
+      }
+      const form = append(screen, 'form'); form.className = 'cms-form';
+      const fields = append(form, 'fieldset'); fields.className = 'cms-fields cms-block-fields';
+      append(fields, 'legend', title);
+      let dirty = false;
+      form.addEventListener('input', () => { dirty = true; });
+      cleanup = { dirty: () => dirty, destroy() {} };
+
+      const field = (parent, label, name, value, attrs = {}) => {
+        const wrap = append(parent, 'label', label);
+        const input = append(wrap, 'input');
+        input.name = name; input.value = value ?? '';
+        Object.assign(input, attrs);
+        return input;
+      };
+      const check = (parent, label, name, checked) => {
+        const wrap = append(parent, 'label'); wrap.className = 'cms-check';
+        const input = append(wrap, 'input'); input.type = 'checkbox'; input.name = name; input.checked = checked !== false;
+        append(wrap, 'span', label);
+        return input;
+      };
+      const rowTools = (row, rowsEl) => {
+        const tools = append(row, 'div'); tools.className = 'cms-actions cms-row-tools';
+        button(tools, '↑ Subir', () => { const prev = row.previousElementSibling; if (prev) rowsEl.insertBefore(row, prev); dirty = true; });
+        button(tools, '↓ Descer', () => { const next = row.nextElementSibling; if (next) rowsEl.insertBefore(next, row); dirty = true; });
+        button(tools, 'Remover', () => { row.remove(); dirty = true; });
+      };
+
+      let collect;
+      if (key === 'top_ads') {
+        append(fields, 'p', 'Artes do carrossel do topo, na ordem em que aparecem. Imagem: endereço do site (/anuncios/…) ou link https:// completo. Link do anúncio é opcional.');
+        const rowsEl = append(fields, 'div'); rowsEl.className = 'cms-block-rows';
+        const addRow = (ad = {}) => {
+          const row = append(rowsEl, 'div'); row.className = 'cms-block-row';
+          if (ad.image_url) { const img = append(row, 'img'); img.src = ad.image_url; img.alt = ad.alt || ad.label || ''; img.className = 'cms-ad-preview'; }
+          field(row, 'Nome do anúncio', 'label', ad.label);
+          field(row, 'Imagem (endereço)', 'image_url', ad.image_url, { required: true });
+          field(row, 'Texto alternativo', 'alt', ad.alt);
+          field(row, 'Link ao clicar (opcional)', 'link_url', ad.link_url, { placeholder: 'https://…' });
+          check(row, 'Ativo no site', 'active', ad.active);
+          rowTools(row, rowsEl);
+        };
+        (data ? normalizeTopAds(data) : structuredClone(defaultTopAds)).forEach(addRow);
+        const addWrap = append(fields, 'div'); addWrap.className = 'cms-actions';
+        button(addWrap, '+ Adicionar anúncio', () => { addRow({ active: true }); dirty = true; });
+        collect = () => ({ items: [...rowsEl.querySelectorAll('.cms-block-row')].map((row) => ({
+          label: row.querySelector('[name=label]').value.trim(),
+          image_url: row.querySelector('[name=image_url]').value.trim(),
+          alt: row.querySelector('[name=alt]').value.trim(),
+          link_url: row.querySelector('[name=link_url]').value.trim(),
+          active: row.querySelector('[name=active]').checked,
+        })).filter((ad) => ad.image_url) });
+      } else if (key === 'most_read') {
+        append(fields, 'p', 'Você escolhe quem fica no topo do bloco “Mais lidas” e a ordem (quem paga mais, primeiro). Deixe vazio para voltar às matérias recentes, como é hoje.');
+        const chosen = normalizeMostRead(data);
+        for (let i = 0; i < 5; i++) {
+          const wrap = append(fields, 'label', `${i + 1}º lugar`);
+          const select = append(wrap, 'select'); select.name = `slug_${i}`;
+          const empty = append(select, 'option', '— vazio —'); empty.value = '';
+          for (const article of recent) {
+            const option = append(select, 'option', article.title); option.value = article.slug;
+          }
+          if (chosen[i] && !recent.some((a) => a.slug === chosen[i])) {
+            const option = append(select, 'option', chosen[i]); option.value = chosen[i];
+          }
+          select.value = chosen[i] || '';
+        }
+        collect = () => ({ slugs: [0, 1, 2, 3, 4].map((i) => form.elements[`slug_${i}`].value).filter(Boolean) });
+      } else if (key === 'videos') {
+        append(fields, 'p', 'Vídeos da capa, na ordem em que aparecem (o primeiro é o de maior destaque). Capa: endereço da imagem; se deixar vazio, usa a capa padrão do reel.');
+        const rowsEl = append(fields, 'div'); rowsEl.className = 'cms-block-rows';
+        const addRow = (video = {}) => {
+          const row = append(rowsEl, 'div'); row.className = 'cms-block-row';
+          field(row, 'Título', 'title', video.title, { required: true });
+          field(row, 'Link do vídeo (Instagram)', 'url', video.url, { required: true, placeholder: 'https://www.instagram.com/reel/…' });
+          field(row, 'Capa (endereço da imagem)', 'cover_url', video.cover_url || (video.id ? `/videos/todos/${video.id}.jpg` : ''));
+          field(row, 'Visualizações', 'views', video.views ?? 0, { type: 'number', min: '0' });
+          const idInput = field(row, 'ID do reel (opcional)', 'id', video.id || '');
+          idInput.hidden = true;
+          check(row, 'Ativo no site', 'active', video.active);
+          rowTools(row, rowsEl);
+        };
+        const current = normalizeVideos(data);
+        (current.length ? current : videoSeed.map((v) => ({ ...v, active: true }))).forEach(addRow);
+        const addWrap = append(fields, 'div'); addWrap.className = 'cms-actions';
+        button(addWrap, '+ Adicionar vídeo', () => { addRow({ active: true }); dirty = true; });
+        collect = () => ({ items: [...rowsEl.querySelectorAll('.cms-block-row')].map((row) => ({
+          id: row.querySelector('[name=id]').value.trim(),
+          title: row.querySelector('[name=title]').value.trim(),
+          url: row.querySelector('[name=url]').value.trim(),
+          cover_url: row.querySelector('[name=cover_url]').value.trim(),
+          views: Number(row.querySelector('[name=views]').value) || 0,
+          active: row.querySelector('[name=active]').checked,
+        })).filter((video) => video.url && video.title) });
+      } else {
+        const settings = data ? normalizeSettings(data) : { ...defaultSettings };
+        append(fields, 'p', 'Dados gerais do site. Instagram e YouTube atualizam os links do topo e do rodapé; o rótulo é o texto vermelho do letreiro de notícias.');
+        field(fields, 'Nome do site', 'site_name', settings.site_name, { required: true, maxLength: 80 });
+        field(fields, 'Instagram (link)', 'instagram_url', settings.instagram_url, { required: true });
+        field(fields, 'YouTube (link)', 'youtube_url', settings.youtube_url, { required: true });
+        field(fields, 'E-mail de contato', 'contact_email', settings.contact_email, { type: 'email', required: true });
+        field(fields, 'Rótulo do letreiro', 'ticker_label', settings.ticker_label, { required: true, maxLength: 24 });
+        collect = () => ({
+          site_name: form.elements.site_name.value.trim(),
+          instagram_url: form.elements.instagram_url.value.trim(),
+          youtube_url: form.elements.youtube_url.value.trim(),
+          contact_email: form.elements.contact_email.value.trim(),
+          ticker_label: form.elements.ticker_label.value.trim(),
+        });
+      }
+
+      const actions = append(fields, 'div'); actions.className = 'cms-actions';
+      const save = button(actions, 'Salvar', () => {});
+      save.type = 'submit'; save.className = 'cms-primary';
+      save.disabled = missing;
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (missing) return;
+        fields.disabled = busy = true;
+        try {
+          const { error } = await supabase.from('site_blocks')
+            .upsert({ key, data: collect(), updated_by: user.id }, { onConflict: 'key' });
+          if (error) throw error;
+          if (!active()) return;
+          busy = dirty = false;
+          siteBlock(key, `${title} salvo. Já está valendo no site.`);
+        } catch {
+          if (active()) message.textContent = 'Não foi possível salvar. Confira os campos e tente de novo.';
+        } finally {
+          fields.disabled = busy = false;
+        }
+      });
+    }, { confirmDiscard: !notice });
   }
 
   function openArticle(id) {
@@ -454,12 +592,12 @@ export function mountEditorialPanel(root, { user, profile }) {
   button(navigation, 'Agendadas', () => scheduled());
   if (admin) {
     button(navigation, 'Audiência', () => audience());
-    button(navigation, 'Anúncios do topo', () => placeholder('Anúncios do topo'));
-    button(navigation, 'Mais lidas', () => placeholder('Mais lidas'));
-    button(navigation, 'Vídeos', () => placeholder('Vídeos'));
+    button(navigation, 'Anúncios do topo', () => siteBlock('top_ads'));
+    button(navigation, 'Mais lidas', () => siteBlock('most_read'));
+    button(navigation, 'Vídeos', () => siteBlock('videos'));
     button(navigation, 'Categorias', () => categories());
     button(navigation, 'Equipe', () => staff());
-    button(navigation, 'Configurações', () => placeholder('Configurações'));
+    button(navigation, 'Configurações', () => siteBlock('settings'));
   }
   dashboard();
 
