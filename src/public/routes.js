@@ -155,6 +155,9 @@ function renderHome(items, featured) {
   get('#newsGrid').innerHTML = secondary.length
     ? secondary.slice(0, 4).map(newsCard).join('')
     : '<p class="empty-state">Nenhuma outra notícia publicada.</p>';
+
+  const mostRead = [lead, ...secondary].filter(Boolean).slice(0, 5);
+  get('#mostRead').innerHTML = `<h2>Mais lidas</h2><ol>${mostRead.map((item) => `<li>${storyLink(item)}</li>`).join('')}</ol>`;
   nextHoliday();
   loadVideos();
   get('#homePage').hidden = false;
