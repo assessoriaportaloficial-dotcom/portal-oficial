@@ -361,6 +361,27 @@ main {
   color: #302326;
 }
 
+.featured-copy h1,
+.headline-list h2,
+.news-card h3,
+.category-feature-copy h2,
+.related-headlines li,
+.most-read a {
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.featured-copy h1 {
+  margin: 10px 0 6px;
+}
+
+@media (max-width: 640px) {
+  .featured-copy h1,
+  .category-feature-copy h2 {
+    margin-bottom: 5px;
+  }
+}
+
 .featured-copy p {
   margin: 0;
   font-family: var(--editorial-font);
