@@ -55,6 +55,7 @@ document.querySelector('#app').innerHTML = `
       <div class="ad-slot ad-carousel" id="homeAdCarousel" aria-label="Espaço publicitário" aria-roledescription="carrossel">
         <img class="ad-slide is-active" src="/anuncios/novo-gama-selo-ouro-educacao.jpg" alt="Prefeitura de Novo Gama: Novo Gama é Selo Ouro em Educação" />
         <img class="ad-slide" src="/anuncios/novo-gama-cidade-segura.jpg" alt="Prefeitura de Novo Gama: sétima cidade mais segura do Estado de Goiás" aria-hidden="true" />
+        <img class="ad-slide" src="/anuncios/camara-novo-gama.jpg" alt="Câmara Municipal de Novo Gama: transparência e compromisso para representar você" aria-hidden="true" />
         <img class="ad-slide" src="/anuncios/sua-marca-aqui.jpg" alt="Sua marca aqui: anuncie no Portal Oficial" aria-hidden="true" />
       </div>
       <section class="featured-section" id="featuredSection" hidden></section>
@@ -79,6 +80,7 @@ document.querySelector('#app').innerHTML = `
       <div class="ad-slot ad-carousel" aria-label="Espaço publicitário" aria-roledescription="carrossel">
         <img class="ad-slide is-active" src="/anuncios/novo-gama-selo-ouro-educacao.jpg" alt="Prefeitura de Novo Gama: Novo Gama é Selo Ouro em Educação" />
         <img class="ad-slide" src="/anuncios/novo-gama-cidade-segura.jpg" alt="Prefeitura de Novo Gama: sétima cidade mais segura do Estado de Goiás" aria-hidden="true" />
+        <img class="ad-slide" src="/anuncios/camara-novo-gama.jpg" alt="Câmara Municipal de Novo Gama: transparência e compromisso para representar você" aria-hidden="true" />
         <img class="ad-slide" src="/anuncios/sua-marca-aqui.jpg" alt="Sua marca aqui: anuncie no Portal Oficial" aria-hidden="true" />
       </div>
       <nav class="breadcrumbs" aria-label="Trilha de navegação">
