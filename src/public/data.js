@@ -22,7 +22,6 @@ export function publicSource(url, key) {
     const response = await fetch(`${base}/rest/v1/${resource}?${query}`, {
       ...options,
       headers: { ...headers, ...options?.headers },
-      cache: 'no-store',
       signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) throw new Error('Public news request failed');
@@ -74,7 +73,7 @@ export function publicSource(url, key) {
     if (!attachment) return null;
     const response = await fetch(`${base}/storage/v1/object/authenticated/article-media/${path}`, {
       headers: { ...headers, Authorization: `Bearer ${key}` },
-      cache: 'no-store',
+      cache: 'force-cache',
       signal: AbortSignal.timeout(8000),
     });
     if ([400, 404].includes(response.status)) return null;
