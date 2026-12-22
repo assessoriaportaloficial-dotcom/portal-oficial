@@ -2,10 +2,10 @@ import { readFile } from 'node:fs/promises';
 import { pipeline } from 'node:stream/promises';
 import { Readable } from 'node:stream';
 import { imagePathPattern, latest, publicSource } from '../src/public/data.js';
-import { articleMarkup, articleMetadata, articlePath, categoryPath, escapeHtml, jsonForHtml, metaMarkup } from '../src/public/markup.js';
+import { articleMarkup, articleMetadata, articlePath, categoryPath, escapeHtml, jsonForHtml, metaMarkup, siteOrigin } from '../src/public/markup.js';
 
 const routes = new Set(['article', 'media', 'sitemap', 'robots']);
-const defaultOrigin = 'https://portaloficial.vercel.app';
+const defaultOrigin = siteOrigin;
 const imageTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
 export function publicRoute(requestUrl, rewrite = {}) {
@@ -36,6 +36,8 @@ async function articleDocument(template, story, origin, missing = false) {
   const body = story ? articleMarkup(story)
     : `<h1>${escapeHtml(title.split(' | ')[0])}</h1><p><a href="/">Página inicial</a></p>`;
   return (await template())
+    .replace(/<link\s+rel="canonical"[^>]*>\s*/i, '')
+    .replace(/<meta\s+property="og:url"[^>]*>\s*/i, '')
     .replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeHtml(title)}</title>`)
     .replace('</head>', () => `${metadata ? metaMarkup(metadata) : '<meta name="robots" content="noindex">'}\n</head>`)
     .replace('<div id="app"></div>', () => `<div id="app"><main>${body}</main></div>${story
@@ -63,7 +65,8 @@ async function sitemap(source, origin) {
 
 export function publicHandler(env, template, localOrigin = defaultOrigin) {
   const source = publicSource(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_PUBLISHABLE_KEY);
-  const origin = new URL(env.VITE_SITE_URL || localOrigin).origin;
+  const configuredOrigin = new URL(env.VITE_SITE_URL || localOrigin).origin;
+  const origin = configuredOrigin.endsWith('.vercel.app') ? siteOrigin : configuredOrigin;
   return async function handle(req, res, request) {
     const { route, slug, path } = request;
     res.setHeader('Cache-Control', 'no-store');
