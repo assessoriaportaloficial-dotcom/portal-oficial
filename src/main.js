@@ -99,6 +99,7 @@ document.querySelector('#app').innerHTML = `
       </div>
     </section>
     <div id="articlePage" hidden></div>
+    <section id="staticPage" class="static-page" hidden></section>
   </main>
 
   <footer class="site-footer">
@@ -111,8 +112,10 @@ document.querySelector('#app').innerHTML = `
         <nav aria-label="Institucional">
           <a href="/">Início</a>
           <a href="/ultimas-noticias">Últimas notícias</a>
-          <a href="${instagramUrl}" target="_blank" rel="noopener noreferrer">Fale conosco</a>
-          <a href="${instagramUrl}" target="_blank" rel="noopener noreferrer">Anuncie aqui</a>
+          <a href="/sobre">Sobre</a>
+          <a href="/contato">Contato</a>
+          <a href="/privacidade">Privacidade</a>
+          <a href="/contato">Anuncie aqui</a>
         </nav>
         <div class="footer-socials">
           <a href="${instagramUrl}" target="_blank" rel="noopener noreferrer" aria-label="Instagram do Portal Oficial">${instagramMark}</a>
