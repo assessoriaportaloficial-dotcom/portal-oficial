@@ -203,6 +203,21 @@ function renderListing(route, category, items) {
   get('#categoryPage').hidden = false;
 }
 
+const staticPages = {
+  sobre: {
+    title: 'Sobre',
+    body: `<p>O Portal Oficial é um portal de notícias brasileiro que cobre Política, Cidade, Segurança e Eventos, com atenção especial ao Distrito Federal, a Goiás e ao Entorno, e notícias de todo o Brasil.</p><p>Publicamos matérias próprias, apuradas em fontes oficiais e imprensa confiável, todos os dias. Nosso compromisso é informar com rapidez e responsabilidade: fato confirmado, suspeito tratado como suspeito e espaço aberto para posicionamento de quem é citado.</p><p>Acompanhe também no Instagram <a href="https://www.instagram.com/portal__oficial" target="_blank" rel="noopener noreferrer">@portal__oficial</a>.</p>`,
+  },
+  contato: {
+    title: 'Contato',
+    body: `<p>Envie informações, sugestões de pauta, correções e pedidos de posicionamento para <a href="mailto:assessoriaportaloficial@gmail.com">assessoriaportaloficial@gmail.com</a> ou pelo Direct do Instagram <a href="https://www.instagram.com/portal__oficial" target="_blank" rel="noopener noreferrer">@portal__oficial</a>.</p><p>Para anunciar no Portal Oficial, fale pelo mesmo e-mail com o assunto “Anuncie aqui”. Respondemos em horário comercial.</p>`,
+  },
+  privacidade: {
+    title: 'Política de Privacidade',
+    body: `<p>O Portal Oficial (www.oportaloficial.com.br) coleta apenas dados necessários ao funcionamento do site, como registros técnicos de acesso e, se você ativar, a assinatura de notificações.</p><p>Terceiros, incluindo o Google, podem usar cookies para exibir anúncios com base nas suas visitas a este e a outros sites; você pode desativar a publicidade personalizada nas <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Configurações de anúncios do Google</a>.</p><p>Cookies também podem ser usados para medir audiência e melhorar o conteúdo. Não vendemos seus dados pessoais. Você pode bloquear cookies no seu navegador; partes do site podem não funcionar sem eles.</p><p>Para exercer direitos sobre seus dados (acesso, correção, exclusão), escreva para <a href="mailto:assessoriaportaloficial@gmail.com">assessoriaportaloficial@gmail.com</a>. Esta política pode ser atualizada; a versão vigente é a publicada nesta página.</p>`,
+  },
+};
+
 function readRoute() {
   const { pathname, hash, search } = window.location;
   const path = pathname.replace(/\/$/, '');
@@ -211,6 +226,7 @@ function readRoute() {
   const page = Number.isSafeInteger(rawPage) && rawPage > 0 ? Math.min(rawPage, 100000) : 1;
   if (path === '/busca') return { kind: 'search', terms: (query.get('q') ?? '').trim().slice(0, 120), page };
   if (path === '/ultimas-noticias') return { kind: 'category', slug: latest.slug, page };
+  if (staticPages[path.slice(1)]) return { kind: 'static', slug: path.slice(1) };
   const [, prefix, slug] = path.split('/');
   if (slug && slugPattern.test(slug) && path === `/${prefix}/${slug}`) {
     if (prefix === 'noticia') return { kind: 'article', slug };
@@ -281,7 +297,7 @@ export function mountPublicNews(closePanels) {
     const snapshot = preloaded?.slug === route.slug && route.kind === 'article' ? preloaded : null;
     preloaded = null;
     const isCurrent = () => revision === current;
-    for (const id of ['#homePage', '#categoryPage', '#articlePage']) get(id).hidden = true;
+    for (const id of ['#homePage', '#categoryPage', '#articlePage', '#staticPage']) get(id).hidden = true;
     clearStoryMeta();
     searchInput.value = route.terms ?? '';
     document.title = 'Portal Oficial | Notícias';
@@ -297,7 +313,13 @@ export function mountPublicNews(closePanels) {
     });
 
     try {
-      if (route.kind === 'home') {
+      if (route.kind === 'static') {
+        const page = staticPages[route.slug];
+        const staticPage = get('#staticPage');
+        staticPage.innerHTML = `<h1>${page.title}</h1>${page.body}`;
+        staticPage.hidden = false;
+        document.title = `${page.title} | Portal Oficial`;
+      } else if (route.kind === 'home') {
         const [items, [featured]] = await Promise.all([source.list({ limit: 6 }), source.list({ limit: 1, featured: true })]);
         if (!isCurrent()) return;
         renderHome(items, featured);
@@ -359,7 +381,7 @@ export function mountPublicNews(closePanels) {
     if (!link || link.target || link.hasAttribute('download')) return;
     const url = new URL(link.href);
     if (url.origin !== window.location.origin || url.pathname.startsWith('/admin')) return;
-    if (!/^\/(?:$|noticia\/|editoria\/|ultimas-noticias\/?$|busca\/?$)/.test(url.pathname)) return;
+    if (!/^\/(?:$|noticia\/|editoria\/|ultimas-noticias\/?$|busca\/?$|sobre\/?$|contato\/?$|privacidade\/?$)/.test(url.pathname)) return;
     event.preventDefault();
     navigate(url);
   });
