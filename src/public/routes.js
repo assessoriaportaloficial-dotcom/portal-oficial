@@ -379,7 +379,7 @@ export function mountPublicNews(closePanels) {
         const articlePage = get('#articlePage');
         articlePage.innerHTML = articleMarkup(story);
         articlePage.hidden = false;
-        const metadata = articleMetadata(story, siteOrigin);
+        const metadata = articleMetadata(story, import.meta.env.VITE_SITE_URL || siteOrigin);
         document.title = `${metadata.title} | Portal Oficial`;
         document.head.insertAdjacentHTML('beforeend', metaMarkup(metadata));
       } else if (route.kind === 'search' || route.kind === 'category') {
@@ -420,7 +420,7 @@ export function mountPublicNews(closePanels) {
       searchInput.focus();
       return;
     }
-    const url = new URL('/busca', window.location.origin);
+    const url = new URL('/busca', siteOrigin);
     url.searchParams.set('q', terms);
     navigate(url);
   });
@@ -429,7 +429,7 @@ export function mountPublicNews(closePanels) {
     const link = event.target.closest('a[href]');
     if (!link || link.target || link.hasAttribute('download')) return;
     const url = new URL(link.href);
-    if (url.origin !== window.location.origin || url.pathname.startsWith('/admin')) return;
+    if (url.origin !== siteOrigin || url.pathname.startsWith('/admin')) return;
     if (!/^\/(?:$|noticia\/|editoria\/|ultimas-noticias\/?$|busca\/?$|sobre\/?$|contato\/?$|privacidade\/?$)/.test(url.pathname)) return;
     event.preventDefault();
     navigate(url);
