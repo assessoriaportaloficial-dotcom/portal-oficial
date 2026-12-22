@@ -1,5 +1,6 @@
 import './style.css';
 import { mountPublicNews } from './public/routes.js';
+import { initAdCarousels } from './site-blocks.js';
 
 const youtubeUrl = 'https://www.youtube.com/@portaloficial-n1j';
 const instagramUrl = 'https://www.instagram.com/portal__oficial?avpt=OTJidXdxNDh2b2R0';
@@ -268,42 +269,6 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') closePanels();
 });
 
-// Carrossel publicitário da home: fade lento alternando os banners.
-(function initHomeAdCarousel() {
-  document.querySelectorAll('.ad-carousel').forEach((carousel) => {
-  const slides = [...carousel.querySelectorAll('.ad-slide')];
-  if (slides.length < 2) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  let current = 0;
-  let timer = null;
-  const INTERVAL_MS = 6000;
-
-  function advance() {
-    slides[current].classList.remove('is-active');
-    slides[current].setAttribute('aria-hidden', 'true');
-    current = (current + 1) % slides.length;
-    slides[current].classList.add('is-active');
-    slides[current].removeAttribute('aria-hidden');
-  }
-  function start() {
-    stop();
-    timer = window.setInterval(advance, INTERVAL_MS);
-  }
-  function stop() {
-    if (timer) window.clearInterval(timer);
-    timer = null;
-  }
-
-  carousel.addEventListener('mouseenter', stop);
-  carousel.addEventListener('mouseleave', start);
-  carousel.addEventListener('focusin', stop);
-  carousel.addEventListener('focusout', start);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stop(); else start();
-  });
-  start();
-  });
-})();
+initAdCarousels();
 
 mountPublicNews(closePanels);
