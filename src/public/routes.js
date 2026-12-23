@@ -259,7 +259,7 @@ const staticPages = {
   },
   contato: {
     title: 'Contato',
-    body: `<p>Envie informações, sugestões de pauta, correções e pedidos de posicionamento para <a href="mailto:assessoriaportaloficial@gmail.com">assessoriaportaloficial@gmail.com</a> ou pelo Direct do Instagram <a href="https://www.instagram.com/portal__oficial" target="_blank" rel="noopener noreferrer">@portal__oficial</a>.</p><p>Para anunciar no Portal Oficial, fale pelo mesmo e-mail com o assunto “Anuncie aqui”. Respondemos em horário comercial.</p>`,
+    body: `<p><strong>WhatsApp  oficial:  <a  href="https://wa.me/5561993273737"  target="_blank"  rel="noopener  noreferrer">(61)  99327-3737</a></strong>  —  envie  denúncias,  pautas,  fotos  e  vídeos.</p><p>Envie informações, sugestões de pauta, correções e pedidos de posicionamento para <a href="mailto:assessoriaportaloficial@gmail.com">assessoriaportaloficial@gmail.com</a> ou pelo Direct do Instagram <a href="https://www.instagram.com/portal__oficial" target="_blank" rel="noopener noreferrer">@portal__oficial</a>.</p><p>Para anunciar no Portal Oficial, fale pelo  WhatsApp  ou  pelo  mesmo e-mail com o assunto “Anuncie aqui”. Respondemos em horário comercial.</p>`,
   },
   privacidade: {
     title: 'Política de Privacidade',
