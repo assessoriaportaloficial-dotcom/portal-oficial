@@ -82,7 +82,7 @@ export function normalizeBlocks(rows) {
 // depois de trocar os slides: o timer antigo é cancelado.
 export function initAdCarousels(root = document) {
   root.querySelectorAll('.ad-carousel').forEach((carousel) => {
-    if (carousel._adTimer) window.clearInterval(carousel._adTimer);
+    if (carousel._adTimer) { window.clearInterval(carousel._adTimer); carousel._adTimer = null; }
     const slides = [...carousel.querySelectorAll('.ad-slide')];
     slides.forEach((slide, index) => {
       slide.classList.toggle('is-active', index === 0);
