@@ -89,7 +89,7 @@ export function initAdCarousels(root = document) {
       if (index === 0) slide.removeAttribute('aria-hidden');
       else slide.setAttribute('aria-hidden', 'true');
     });
-    if (slides.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (slides.length < 2) return;
     let current = 0;
     const advance = () => {
       slides[current].classList.remove('is-active');
