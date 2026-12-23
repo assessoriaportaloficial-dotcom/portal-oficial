@@ -4,6 +4,7 @@ import { initAdCarousels } from './site-blocks.js';
 
 const youtubeUrl = 'https://www.youtube.com/@portaloficial-n1j';
 const instagramUrl = 'https://www.instagram.com/portal__oficial?avpt=OTJidXdxNDh2b2R0';
+const  whatsappUrl='https://wa.me/5561993273737';
 const youtubeMark = '<span class="youtube-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 5v14l11-7z"/></svg></span>';
 const instagramMark = '<span class="instagram-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span>';
 const wordmark = '<span class="brand-wordmark"><span>PORTAL</span><b>OFICIAL</b></span>';
@@ -119,10 +120,12 @@ document.querySelector('#app').innerHTML = `
           <a href="/contato">Anuncie aqui</a>
         </nav>
         <div class="footer-socials">
+        <a  href="${whatsappUrl}"  target="_blank"  rel="noopener  noreferrer"  aria-label="WhatsApp  do  Portal  Oficial:  (61)  99327-3737"><svg  viewBox="0  0  24  24"  width="20"  height="20"  fill="currentColor"  aria-hidden="true"><path  d="M12  2a10  10  0  0  0-8.6  15.1L2  22l5-1.3A10  10  0  1  0  12  2z"/></svg></a>
           <a href="${instagramUrl}" target="_blank" rel="noopener noreferrer" aria-label="Instagram do Portal Oficial">${instagramMark}</a>
           <a href="${youtubeUrl}" target="_blank" rel="noopener noreferrer" aria-label="YouTube do Portal Oficial">${youtubeMark}</a>
         </div>
       </div>
+      <p  class="footer-tagline">WhatsApp:  <a  href="${whatsappUrl}"  target="_blank"  rel="noopener  noreferrer">(61)  99327-3737</a>  —  envie  sua  denúncia,  pauta  ou  anuncie  com  a  gente.</p>
       <p class="footer-tagline">Política • Cidade • Segurança • Eventos — notícias do Distrito Federal, de Goiás e de todo o Brasil.</p>
     </div>
   </footer>
