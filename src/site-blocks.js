@@ -100,13 +100,6 @@ export function initAdCarousels(root = document) {
     };
     const start = () => { if (!carousel._adTimer) carousel._adTimer = window.setInterval(advance, 6000); };
     const stop = () => { window.clearInterval(carousel._adTimer); carousel._adTimer = null; };
-    if (!carousel._adHoverBound) {
-      carousel._adHoverBound = true;
-      carousel.addEventListener('mouseenter', () => { if (carousel._adStop) carousel._adStop(); });
-      carousel.addEventListener('mouseleave', () => { if (carousel._adStart) carousel._adStart(); });
-      carousel.addEventListener('focusin', () => { if (carousel._adStop) carousel._adStop(); });
-      carousel.addEventListener('focusout', () => { if (carousel._adStart) carousel._adStart(); });
-    }
     carousel._adStart = start;
     carousel._adStop = stop;
     start();
