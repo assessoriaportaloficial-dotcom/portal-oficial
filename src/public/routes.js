@@ -259,11 +259,11 @@ const staticPages = {
   },
   contato: {
     title: 'Contato',
-    body: `<p><strong>WhatsApp  oficial:  <a  href="https://wa.me/5561993273737"  target="_blank"  rel="noopener  noreferrer">(61)  99327-3737</a></strong>  —  envie  denúncias,  pautas,  fotos  e  vídeos.</p><p>Envie informações, sugestões de pauta, correções e pedidos de posicionamento para <a href="mailto:assessoriaportaloficial@gmail.com">assessoriaportaloficial@gmail.com</a> ou pelo Direct do Instagram <a href="https://www.instagram.com/portal__oficial" target="_blank" rel="noopener noreferrer">@portal__oficial</a>.</p><p>Para anunciar no Portal Oficial, fale pelo  WhatsApp  ou  pelo  mesmo e-mail com o assunto “Anuncie aqui”. Respondemos em horário comercial.</p>`,
+    body: `<p>Envie informações, denúncias, sugestões de pauta, fotos e vídeos pelo nosso WhatsApp oficial: <a href="https://wa.me/5561993273737" target="_blank" rel="noopener noreferrer"><strong>(61) 99327-3737</strong></a>.</p><p>Você também pode falar com a redação pelo e-mail <a href="mailto:assessoriaportaloficial@gmail.com">assessoriaportaloficial@gmail.com</a> ou pelo Direct do Instagram <a href="https://www.instagram.com/portal__oficial" target="_blank" rel="noopener noreferrer">@portal__oficial</a>.</p><p>Para anunciar no Portal Oficial, chame no WhatsApp ou envie e-mail com o assunto “Anuncie aqui”. Respondemos em horário comercial.</p>`,
   },
   privacidade: {
     title: 'Política de Privacidade',
-    body: `<p>O Portal Oficial (www.oportaloficial.com.br) coleta apenas dados necessários ao funcionamento do site, como registros técnicos de acesso e, se você ativar, a assinatura de notificações.</p><p>Terceiros, incluindo o Google, podem usar cookies para exibir anúncios com base nas suas visitas a este e a outros sites; você pode desativar a publicidade personalizada nas <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Configurações de anúncios do Google</a>.</p><p>Cookies também podem ser usados para medir audiência e melhorar o conteúdo. Não vendemos seus dados pessoais. Você pode bloquear cookies no seu navegador; partes do site podem não funcionar sem eles.</p><p>Para exercer direitos sobre seus dados (acesso, correção, exclusão), escreva para <a href="mailto:assessoriaportaloficial@gmail.com">assessoriaportaloficial@gmail.com</a>. Esta política pode ser atualizada; a versão vigente é a publicada nesta página.</p>`,
+    body: `<p>O Portal Oficial (www.oportaloficial.com.br) coleta apenas dados necessários ao funcionamento do site, como registros técnicos de acesso e, se você ativar, a assinatura de notificações.</p><p>Terceiros, incluindo o Google, podem usar cookies para exibir anúncios com base nas suas visitas a este e a outros sites; você pode desativar a publicidade personalizada nas <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Configurações de anúncios do Google</a>.</p><p>Usamos um contador próprio e anônimo de audiência: um identificador aleatório guardado no seu navegador, sem nome ou e-mail, para saber quantas pessoas leem o portal e quais matérias são mais acessadas. Cookies também podem ser usados para medir audiência e melhorar o conteúdo. Não vendemos seus dados pessoais. Você pode bloquear cookies no seu navegador; partes do site podem não funcionar sem eles.</p><p>Para exercer direitos sobre seus dados (acesso, correção, exclusão), escreva para <a href="mailto:assessoriaportaloficial@gmail.com">assessoriaportaloficial@gmail.com</a>. Esta política pode ser atualizada; a versão vigente é a publicada nesta página.</p>`,
   },
 };
 
@@ -379,7 +379,7 @@ export function mountPublicNews(closePanels) {
         const articlePage = get('#articlePage');
         articlePage.innerHTML = articleMarkup(story);
         articlePage.hidden = false;
-        const metadata = articleMetadata(story, import.meta.env.VITE_SITE_URL || siteOrigin);
+        const metadata = articleMetadata(story, siteOrigin);
         document.title = `${metadata.title} | Portal Oficial`;
         document.head.insertAdjacentHTML('beforeend', metaMarkup(metadata));
       } else if (route.kind === 'search' || route.kind === 'category') {
@@ -420,7 +420,7 @@ export function mountPublicNews(closePanels) {
       searchInput.focus();
       return;
     }
-    const url = new URL('/busca', siteOrigin);
+    const url = new URL('/busca', window.location.origin);
     url.searchParams.set('q', terms);
     navigate(url);
   });
@@ -429,7 +429,7 @@ export function mountPublicNews(closePanels) {
     const link = event.target.closest('a[href]');
     if (!link || link.target || link.hasAttribute('download')) return;
     const url = new URL(link.href);
-    if (url.origin !== siteOrigin || url.pathname.startsWith('/admin')) return;
+    if (url.origin !== window.location.origin || url.pathname.startsWith('/admin')) return;
     if (!/^\/(?:$|noticia\/|editoria\/|ultimas-noticias\/?$|busca\/?$|sobre\/?$|contato\/?$|privacidade\/?$)/.test(url.pathname)) return;
     event.preventDefault();
     navigate(url);
