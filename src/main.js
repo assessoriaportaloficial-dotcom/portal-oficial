@@ -1,12 +1,14 @@
 import './style.css';
 import { mountPublicNews } from './public/routes.js';
 import { initAdCarousels } from './site-blocks.js';
+import { supabase } from './supabase.js';
 
 const youtubeUrl = 'https://www.youtube.com/@portaloficial-n1j';
 const instagramUrl = 'https://www.instagram.com/portal__oficial?avpt=OTJidXdxNDh2b2R0';
-const  whatsappUrl='https://wa.me/5561993273737';
+const whatsappUrl = 'https://wa.me/5561993273737';
 const youtubeMark = '<span class="youtube-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 5v14l11-7z"/></svg></span>';
 const instagramMark = '<span class="instagram-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span>';
+const whatsappMark = '<span class="whatsapp-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg></span>';
 const wordmark = '<span class="brand-wordmark"><span>PORTAL</span><b>OFICIAL</b></span>';
 
 document.querySelector('#app').innerHTML = `
@@ -120,12 +122,12 @@ document.querySelector('#app').innerHTML = `
           <a href="/contato">Anuncie aqui</a>
         </nav>
         <div class="footer-socials">
-        <a  href="${whatsappUrl}"  target="_blank"  rel="noopener  noreferrer"  aria-label="WhatsApp  do  Portal  Oficial:  (61)  99327-3737"><svg  viewBox="0  0  24  24"  width="20"  height="20"  fill="currentColor"  aria-hidden="true"><path  d="M12  2a10  10  0  0  0-8.6  15.1L2  22l5-1.3A10  10  0  1  0  12  2z"/></svg></a>
+          <a href="${whatsappUrl}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp do Portal Oficial: (61) 99327-3737">${whatsappMark}</a>
           <a href="${instagramUrl}" target="_blank" rel="noopener noreferrer" aria-label="Instagram do Portal Oficial">${instagramMark}</a>
           <a href="${youtubeUrl}" target="_blank" rel="noopener noreferrer" aria-label="YouTube do Portal Oficial">${youtubeMark}</a>
         </div>
       </div>
-      <p  class="footer-tagline">WhatsApp:  <a  href="${whatsappUrl}"  target="_blank"  rel="noopener  noreferrer">(61)  99327-3737</a>  —  envie  sua  denúncia,  pauta  ou  anuncie  com  a  gente.</p>
+      <p class="footer-tagline">WhatsApp: <a href="${whatsappUrl}" target="_blank" rel="noopener noreferrer">(61) 99327-3737</a> — envie sua denúncia, pauta ou anuncie com a gente.</p>
       <p class="footer-tagline">Política • Cidade • Segurança • Eventos — notícias do Distrito Federal, de Goiás e de todo o Brasil.</p>
     </div>
   </footer>
@@ -275,3 +277,43 @@ document.addEventListener('keydown', (event) => {
 initAdCarousels();
 
 mountPublicNews(closePanels);
+
+// Contador próprio de audiência (2026-12-26): registra a página aberta com um
+// identificador aleatório guardado no navegador do visitante (sem nome, e-mail
+// ou IP). O painel lê só os totais. Falha em silêncio: nunca quebra o site.
+function portalVisitorId() {
+  try {
+    let id = window.localStorage.getItem('portal-visitor-id');
+    if (!id) {
+      id = window.crypto.randomUUID();
+      window.localStorage.setItem('portal-visitor-id', id);
+    }
+    return id;
+  } catch {
+    return null;
+  }
+}
+
+let lastTrackedPath = '';
+let lastTrackedAt = 0;
+
+function trackPageView() {
+  if (!supabase || navigator.webdriver || navigator.doNotTrack === '1') return;
+  const path = window.location.pathname;
+  const now = Date.now();
+  if (path === lastTrackedPath && now - lastTrackedAt < 3000) return;
+  lastTrackedPath = path;
+  lastTrackedAt = now;
+  const visitorId = portalVisitorId();
+  if (!visitorId) return;
+  supabase.from('page_views').insert({ visitor_id: visitorId, path })
+    .then(() => {}, () => {});
+}
+
+const originalPushState = window.history.pushState.bind(window.history);
+window.history.pushState = (...args) => {
+  originalPushState(...args);
+  trackPageView();
+};
+window.addEventListener('popstate', trackPageView);
+trackPageView();
