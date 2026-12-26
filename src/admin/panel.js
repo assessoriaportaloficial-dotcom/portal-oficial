@@ -28,19 +28,37 @@ function button(parent, label, onClick) {
 
 const ANALYTICS_URL = 'https://analytics.google.com';
 
-// Audiência (Google Analytics GA4 G-PY1ZC3FW6V, instalado no site em 2026-12-22).
-// Ponto único de busca: quando a leitura via API do Google for autorizada,
-// esta função passa a devolver os números reais neste mesmo formato e os
-// cards do painel se preenchem sozinhos. Até lá, connected=false e valores
-// nulos — nenhum número é inventado.
+// Audiência: contador próprio do Portal (escolha do Victor em 2026-12-26).
+// O site registra cada página aberta em public.page_views e esta função lê só
+// os totais pela RPC audience_stats (equipe logada). O Google Analytics
+// (G-PY1ZC3FW6V, desde 2026-12-22) segue como relatório detalhado à parte.
+// Se a leitura falhar, connected=false e valores nulos — nenhum número inventado.
 async function fetchAudience() {
-  return {
-    connected: false,
-    activeNow: null,
-    visitorsToday: null,
-    visitorsTotal: null,
-    topArticle: null,
-  };
+  try {
+    const { data, error } = await supabase.rpc('audience_stats');
+    if (error || !data) throw error || new Error('sem dados de audiência');
+    return {
+      connected: true,
+      activeNow: data.active_now ?? 0,
+      visitorsToday: data.visitors_today ?? 0,
+      visitorsTotal: data.visitors_total ?? 0,
+      pageviewsToday: data.pageviews_today ?? 0,
+      pageviewsTotal: data.pageviews_total ?? 0,
+      topArticle: data.top_article_title || '—',
+      topArticleViews: data.top_article_views ?? 0,
+    };
+  } catch {
+    return {
+      connected: false,
+      activeNow: null,
+      visitorsToday: null,
+      visitorsTotal: null,
+      pageviewsToday: null,
+      pageviewsTotal: null,
+      topArticle: null,
+      topArticleViews: null,
+    };
+  }
 }
 
 async function loadCategories() {
@@ -144,12 +162,12 @@ export function mountEditorialPanel(root, { user, profile }) {
   function audienceCards(parent, audience) {
     const cards = append(parent, 'dl');
     cards.className = 'cms-stats cms-audience-stats';
-    const pending = 'aguardando autorização do Google';
+    const pending = 'contador ligando';
     for (const [label, value, sub, isText] of [
-      ['Visitantes agora', audience.activeNow, audience.connected ? 'no site neste momento' : pending, false],
-      ['Visitantes hoje', audience.visitorsToday, audience.connected ? 'desde a meia-noite' : pending, false],
-      ['Total de visitantes', audience.visitorsTotal, audience.connected ? 'desde a instalação do contador' : pending, false],
-      ['Matéria mais lida', audience.topArticle, audience.connected ? 'mais acessada do portal' : pending, true],
+      ['Visitantes agora', audience.activeNow, audience.connected ? 'nos últimos 30 minutos' : pending, false],
+      ['Visitantes hoje', audience.visitorsToday, audience.connected ? `${audience.pageviewsToday} páginas abertas hoje` : pending, false],
+      ['Total de visitantes', audience.visitorsTotal, audience.connected ? 'desde 26/12/2026, no contador próprio' : pending, false],
+      ['Matéria mais lida', audience.topArticle, audience.connected && audience.topArticleViews ? `${audience.topArticleViews} acessos no contador próprio` : audience.connected ? 'ainda sem matéria acessada' : pending, true],
     ]) {
       const card = append(cards, 'div');
       append(card, 'dt', label);
@@ -180,9 +198,11 @@ export function mountEditorialPanel(root, { user, profile }) {
       analyticsButton(head);
       audienceCards(screen, data);
       const card = append(screen, 'section'); card.className = 'cms-panel-card';
-      append(card, 'h2', 'Contador de visitas instalado');
-      append(card, 'p', 'O contador do Google Analytics já está instalado no site e contando as visitas desde 22/12/2026. Para os números aparecerem aqui dentro do painel, falta autorizar a leitura dos dados na conta do Google — é um passo único.');
-      append(card, 'p', 'Enquanto isso, os números reais já aparecem no Google Analytics: em “Tempo real”, quem está no site agora; em “Relatórios”, quantos acessaram hoje e no total, e quais matérias foram mais lidas.');
+      append(card, 'h2', 'Contador próprio do Portal');
+      append(card, 'p', data.connected
+        ? 'Estes números são do contador próprio do Portal, ligado em 26/12/2026: cada página aberta no site entra aqui na hora, sem nome nem e-mail do visitante. “Visitantes agora” conta quem abriu alguma página nos últimos 30 minutos.'
+        : 'O contador próprio do Portal está ligando. Se os números não aparecerem em alguns minutos, avise para conferirmos.');
+      append(card, 'p', 'O Google Analytics continua contando desde 22/12/2026 como relatório detalhado: origem das visitas, cidades e aparelhos.');
       const actions = append(card, 'div'); actions.className = 'cms-actions';
       analyticsButton(actions, 'Ver números no Analytics');
     });
@@ -221,7 +241,7 @@ export function mountEditorialPanel(root, { user, profile }) {
         button(audHead, 'Ver audiência', () => audience()).className = 'cms-primary';
         audienceCards(audCard, audienceData);
         if (!audienceData.connected) {
-          append(audCard, 'p', 'Contador instalado e contando no site. Falta autorizar a leitura no Google para os números aparecerem aqui — por enquanto, veja no Analytics.').className = 'cms-audience-note';
+          append(audCard, 'p', 'Contador próprio ligando. Se os números não aparecerem em alguns minutos, avise para conferirmos.').className = 'cms-audience-note';
         }
       }
       await renderWeekChart(active);
