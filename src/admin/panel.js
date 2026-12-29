@@ -1,5 +1,5 @@
 import { supabase } from '../supabase.js';
-import { defaultSettings, defaultTopAds, normalizeMostRead, normalizeSettings, normalizeTopAds, normalizeVideos } from '../site-blocks.js';
+import { defaultInstagram, defaultSettings, defaultTopAds, normalizeInstagram, normalizeMostRead, normalizeSettings, normalizeTopAds, normalizeVideos } from '../site-blocks.js';
 import './panel.css';
 
 const pageSize = 20;
@@ -206,6 +206,193 @@ export function mountEditorialPanel(root, { user, profile }) {
       const actions = append(card, 'div'); actions.className = 'cms-actions';
       analyticsButton(actions, 'Ver números no Analytics');
     });
+  }
+
+  // Aba Instagram (prévia aprovada pelo Victor em 2026-12-29).
+  // Números na chave "instagram" de site_blocks, relidos a cada 60s com a aba
+  // aberta. Não é segundo a segundo: o Instagram não libera isso, nem a lista
+  // de agendados — por isso os agendados são registrados aqui manualmente.
+  function instagram(notice = '') {
+    changeScreen(async (active) => {
+      const number = new Intl.NumberFormat('pt-BR');
+      const statusLabels = { publicado: 'Publicado', agendado: 'Agendado', aguardando: 'Aguardando aprovação' };
+      let dirty = false;
+      let timer = null;
+      cleanup = {
+        dirty: () => dirty,
+        destroy() { if (timer) window.clearInterval(timer); },
+      };
+
+      const updatedLabel = (iso) => {
+        const minutes = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+        if (!Number.isFinite(minutes) || minutes < 1) return 'Atualizado agora há pouco · atualiza automaticamente';
+        if (minutes === 1) return 'Atualizado há 1 min · atualiza automaticamente';
+        if (minutes < 60) return `Atualizado há ${minutes} min · atualiza automaticamente`;
+        const hours = Math.round(minutes / 60);
+        return `Atualizado há ${hours} h · atualiza automaticamente`;
+      };
+      const itemsToText = (items) => items.map((item) => `${item.title} | ${item.detail} | ${item.status}`).join('\n');
+      const textToItems = (value) => value.split('\n').map((line) => {
+        const [title = '', detail = '', status = 'agendado'] = line.split('|').map((part) => part.trim());
+        return { title, detail, status: ['publicado', 'agendado', 'aguardando'].includes(status) ? status : 'agendado' };
+      }).filter((item) => item.title);
+
+      async function render() {
+        const { data, missing } = await loadBlock('instagram');
+        if (!active()) return;
+        const ig = data ? normalizeInstagram(data) : structuredClone(defaultInstagram);
+        screen.replaceChildren();
+        message.textContent = notice;
+        markNav('Instagram');
+
+        const head = append(screen, 'div'); head.className = 'cms-head cms-ig-head';
+        const titleWrap = append(head, 'div');
+        append(titleWrap, 'h2', 'Instagram');
+        append(titleWrap, 'p', '@portal__oficial · conta verificada').className = 'cms-ig-handle';
+        const updated = append(head, 'p'); updated.className = 'cms-ig-updated';
+        append(updated, 'span').className = 'cms-ig-dot';
+        append(updated, 'span', updatedLabel(ig.updated_at));
+
+        if (missing) {
+          append(screen, 'p', 'Esta tela ainda não está ligada ao banco: falta rodar o SQL da tabela site_blocks no Supabase (uma vez só). Os números abaixo são os conferidos em 29/12/2026; o botão Salvar fica desligado até o SQL ser aplicado.').className = 'cms-block-warning';
+        }
+
+        const hero = append(screen, 'section'); hero.className = 'cms-panel-card cms-ig-hero';
+        append(hero, 'p', 'SEGUIDORES').className = 'cms-ig-kicker';
+        const counter = append(hero, 'div'); counter.className = 'cms-ig-counter';
+        append(counter, 'strong', number.format(ig.followers));
+        const delta = ig.followers - ig.followers_yesterday_night;
+        const deltaEl = append(counter, 'span', `${delta >= 0 ? '▲ +' : '▼ '}${number.format(delta)} desde ontem à noite`);
+        deltaEl.className = delta >= 0 ? 'cms-ig-delta' : 'cms-ig-delta is-down';
+        append(hero, 'p', 'Contador do perfil, atualizado de tempos em tempos com o painel aberto').className = 'cms-ig-note';
+        const pct = Math.min(100, (ig.followers / ig.goal) * 100);
+        const bar = append(hero, 'div'); bar.className = 'cms-ig-bar';
+        bar.setAttribute('role', 'progressbar');
+        bar.setAttribute('aria-valuenow', String(Math.round(pct)));
+        bar.setAttribute('aria-valuemin', '0');
+        bar.setAttribute('aria-valuemax', '100');
+        append(bar, 'span').style.width = `${pct}%`;
+        const goalRow = append(hero, 'div'); goalRow.className = 'cms-ig-goal';
+        const missingGoal = ig.goal - ig.followers;
+        append(goalRow, 'strong', missingGoal > 0
+          ? `Faltam ${number.format(missingGoal)} para os ${number.format(ig.goal / 1000)} mil`
+          : `Meta de ${number.format(ig.goal / 1000)} mil batida! 🎉`);
+        append(goalRow, 'small', `${pct.toFixed(1).replace('.', ',')}% da meta · sonho maior: ${number.format(ig.dream_goal / 1000)} mil`);
+
+        const scheduledCount = ig.scheduled_items.filter((item) => item.status === 'agendado').length;
+        const cards = append(screen, 'dl'); cards.className = 'cms-stats cms-ig-stats';
+        for (const [label, value, sub] of [
+          ['Publicados hoje', ig.published_today, ig.published_today_summary],
+          ['Total no perfil', ig.total_posts, 'publicações no feed'],
+          ['Agendados registrados', scheduledCount, ig.scheduled_summary],
+          ['Melhor reel da semana', number.format(ig.best_reel.views), `visualizações · ${ig.best_reel.title}`],
+        ]) {
+          const card = append(cards, 'div');
+          append(card, 'dt', label);
+          append(card, 'dd', String(value));
+          append(card, 'small', sub).className = 'cms-stat-sub';
+        }
+
+        const lists = append(screen, 'div'); lists.className = 'cms-ig-lists';
+        const listCard = (title, items, note) => {
+          const card = append(lists, 'section'); card.className = 'cms-panel-card';
+          append(card, 'h2', title);
+          const list = append(card, 'ul'); list.className = 'cms-list cms-ig-list';
+          if (!items.length) append(list, 'li', 'Nada registrado no momento.');
+          for (const item of items) {
+            const row = append(list, 'li');
+            const info = append(row, 'div');
+            append(info, 'strong', item.title);
+            if (item.detail) append(info, 'small', item.detail);
+            const pill = append(row, 'span', statusLabels[item.status] || item.status);
+            pill.className = `cms-ig-pill is-${item.status}`;
+          }
+          if (note) append(card, 'p', note).className = 'cms-ig-note';
+        };
+        listCard('Próximos conteúdos', ig.scheduled_items,
+          'Os agendados são registrados aqui quando a gente programa. O Instagram não libera a lista de agendados dele, então esta é a nossa lista oficial.');
+        listCard('Hoje no perfil', ig.published_today_items, ig.rhythm_note);
+
+        const form = append(screen, 'form'); form.className = 'cms-form';
+        const fields = append(form, 'fieldset'); fields.className = 'cms-fields cms-block-fields';
+        append(fields, 'legend', 'Atualizar números');
+        append(fields, 'p', 'Os números são atualizados nas conferências do dia e você também pode corrigir aqui. Nas listas, uma linha por conteúdo: Título | detalhe | status (publicado, agendado ou aguardando).');
+        form.addEventListener('input', () => { dirty = true; });
+        const field = (label, name, value, attrs = {}) => {
+          const wrap = append(fields, 'label', label);
+          const input = append(wrap, 'input');
+          input.name = name; input.value = value ?? '';
+          Object.assign(input, attrs);
+          return input;
+        };
+        const area = (label, name, value) => {
+          const wrap = append(fields, 'label', label);
+          const input = append(wrap, 'textarea');
+          input.name = name; input.value = value; input.rows = 3;
+          return input;
+        };
+        field('Seguidores', 'followers', ig.followers, { type: 'number', min: '0', required: true });
+        field('Seguidores ontem à noite', 'followers_yesterday_night', ig.followers_yesterday_night, { type: 'number', min: '0', required: true });
+        field('Meta de seguidores', 'goal', ig.goal, { type: 'number', min: '1', required: true });
+        field('Sonho maior', 'dream_goal', ig.dream_goal, { type: 'number', min: '1', required: true });
+        field('Publicados hoje', 'published_today', ig.published_today, { type: 'number', min: '0', required: true });
+        field('Resumo de hoje', 'published_today_summary', ig.published_today_summary, { maxLength: 200 });
+        field('Total no perfil', 'total_posts', ig.total_posts, { type: 'number', min: '0', required: true });
+        field('Resumo dos agendados', 'scheduled_summary', ig.scheduled_summary, { maxLength: 200 });
+        field('Melhor reel da semana', 'best_reel_title', ig.best_reel.title, { maxLength: 160 });
+        field('Visualizações do melhor reel', 'best_reel_views', ig.best_reel.views, { type: 'number', min: '0', required: true });
+        field('Ritmo do dia', 'rhythm_note', ig.rhythm_note, { maxLength: 300 });
+        area('Hoje no perfil (um por linha)', 'published_today_items', itemsToText(ig.published_today_items));
+        area('Próximos conteúdos (um por linha)', 'scheduled_items', itemsToText(ig.scheduled_items));
+        const actions = append(fields, 'div'); actions.className = 'cms-actions';
+        const save = button(actions, 'Salvar', () => {});
+        save.type = 'submit'; save.className = 'cms-primary';
+        save.disabled = missing;
+        form.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          if (missing) return;
+          const value = (name) => form.elements[name].value;
+          const payload = normalizeInstagram({
+            followers: value('followers'),
+            followers_yesterday_night: value('followers_yesterday_night'),
+            goal: value('goal'),
+            dream_goal: value('dream_goal'),
+            published_today: value('published_today'),
+            published_today_summary: value('published_today_summary'),
+            published_today_items: textToItems(value('published_today_items')),
+            total_posts: value('total_posts'),
+            scheduled_summary: value('scheduled_summary'),
+            scheduled_items: textToItems(value('scheduled_items')),
+            best_reel: { title: value('best_reel_title'), views: value('best_reel_views') },
+            rhythm_note: value('rhythm_note'),
+            updated_at: new Date().toISOString(),
+          });
+          fields.disabled = busy = true;
+          try {
+            const { error } = await supabase.from('site_blocks')
+              .upsert({ key: 'instagram', data: payload, updated_by: user.id }, { onConflict: 'key' });
+            if (error) throw error;
+            if (!active()) return;
+            busy = dirty = false;
+            instagram('Instagram salvo. Os números já estão valendo no painel.');
+          } catch {
+            if (active()) message.textContent = 'Não foi possível salvar. Confira os campos e tente de novo.';
+          } finally {
+            fields.disabled = busy = false;
+          }
+        });
+      }
+
+      await render();
+      timer = window.setInterval(() => {
+        // Relê os números com a aba aberta, sem apagar edição em andamento
+        // e sem fazer a página pular de onde o Victor está lendo.
+        if (active() && !dirty && !busy) {
+          const y = window.scrollY;
+          render().then(() => window.scrollTo(0, y)).catch(() => {});
+        }
+      }, 60000);
+    }, { confirmDiscard: !notice });
   }
 
   function dashboard() {
@@ -612,6 +799,7 @@ export function mountEditorialPanel(root, { user, profile }) {
   button(navigation, 'Agendadas', () => scheduled());
   if (admin) {
     button(navigation, 'Audiência', () => audience());
+    button(navigation, 'Instagram', () => instagram());
     button(navigation, 'Anúncios do topo', () => siteBlock('top_ads'));
     button(navigation, 'Mais lidas', () => siteBlock('most_read'));
     button(navigation, 'Vídeos', () => siteBlock('videos'));
