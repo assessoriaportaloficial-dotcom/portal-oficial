@@ -251,3 +251,32 @@
 .cms-block-row .cms-ad-preview { grid-column: 1 / -1; }
 .cms-row-tools { align-self: end; }
 .cms-block-fields button:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Aba Instagram (prévia aprovada pelo Victor em 2026-12-29) */
+.cms-ig-head { align-items: flex-start; }
+.cms-ig-handle { color: #7a8494; margin: .25rem 0 0; }
+.cms-ig-updated {
+  display: inline-flex; align-items: center; gap: .45rem; margin: 0;
+  background: #fff; border: 1px solid #dfe4ec; border-radius: 999px;
+  padding: .45rem .8rem; color: #5b6675; font-size: .85rem;
+}
+.cms-ig-dot { width: .55rem; height: .55rem; border-radius: 50%; background: #1a9e4b; flex: none; }
+.cms-ig-hero { border-top: .35rem solid #e50914; margin-top: 1rem; }
+.cms-ig-kicker { letter-spacing: .45em; color: #7a8494; font-weight: 700; font-size: .85rem; margin: 0; }
+.cms-ig-counter { display: flex; align-items: baseline; flex-wrap: wrap; gap: .4rem 1rem; margin-top: .35rem; }
+.cms-ig-counter strong { font-size: clamp(3.2rem, 9vw, 5.5rem); line-height: 1; font-weight: 900; color: #1c2430; }
+.cms-ig-delta { color: #1a9e4b; font-weight: 800; font-size: 1.1rem; }
+.cms-ig-delta.is-down { color: #c20812; }
+.cms-ig-note { color: #7a8494; font-size: .9rem; margin: .6rem 0 0; }
+.cms-ig-bar { height: .8rem; background: #e8ecf2; border-radius: 999px; overflow: hidden; margin-top: 1.1rem; }
+.cms-ig-bar span { display: block; height: 100%; background: #e50914; border-radius: 999px; }
+.cms-ig-goal { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: .55rem; }
+.cms-ig-goal small { color: #7a8494; }
+.cms-ig-stats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.cms-ig-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
+.cms-ig-lists .cms-panel-card { margin: 0; }
+.cms-ig-list { margin: .5rem 0 0; }
+.cms-ig-pill { font-size: .8rem; font-weight: 800; white-space: nowrap; border-radius: 999px; padding: .3rem .7rem; }
+.cms-ig-pill.is-publicado { color: #147a3a; background: #e2f5e8; }
+.cms-ig-pill.is-agendado { color: #9a6a00; background: #fdf0d3; }
+.cms-ig-pill.is-aguardando { color: #2563eb; background: #e3ecfd; }
