@@ -32,3 +32,22 @@ test('valores do banco são limpos: URL perigosa fora, ordem preservada', () => 
   assert.equal(safeUrl('/anuncios/a.jpg'), '/anuncios/a.jpg');
   assert.equal(safeUrl('//evil.example/x'), '');
 });
+
+test('aba Instagram: fallback real e limpeza dos números/listas', async () => {
+  const { defaultInstagram, normalizeInstagram } = await import('../src/site-blocks.js');
+  assert.deepEqual(normalizeInstagram(null), defaultInstagram);
+  const ig = normalizeInstagram({
+    followers: '14100', followers_yesterday_night: -5, goal: 0,
+    published_today_items: [{ title: 'Reel', detail: 'Hoje, 6h', status: 'x' }, { title: '' }],
+    scheduled_items: 'não é lista',
+    best_reel: { title: 'Méier', views: '104677' },
+    updated_at: 'inválida',
+  });
+  assert.equal(ig.followers, 14100);
+  assert.equal(ig.followers_yesterday_night, defaultInstagram.followers_yesterday_night);
+  assert.equal(ig.goal, defaultInstagram.goal);
+  assert.deepEqual(ig.published_today_items, [{ title: 'Reel', detail: 'Hoje, 6h', status: 'agendado' }]);
+  assert.deepEqual(ig.scheduled_items, defaultInstagram.scheduled_items);
+  assert.deepEqual(ig.best_reel, { title: 'Méier', views: 104677 });
+  assert.equal(ig.updated_at, defaultInstagram.updated_at);
+});
