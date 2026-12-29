@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { defaultSettings, defaultTopAds, normalizeBlocks, safeUrl } from '../src/site-blocks.js';
 
@@ -36,6 +37,12 @@ test('valores do banco são limpos: URL perigosa fora, ordem preservada', () => 
 test('aba Instagram: fallback real e limpeza dos números/listas', async () => {
   const { defaultInstagram, normalizeInstagram } = await import('../src/site-blocks.js');
   assert.deepEqual(normalizeInstagram(null), defaultInstagram);
+  // Fallback com itens reais de 29/12/2026, nunca placeholders genéricos.
+  assert.deepEqual(defaultInstagram.published_today_items.map((item) => item.title),
+    ['Reel · Tocantins', 'Banner · Novo Gama mais protegida']);
+  assert.deepEqual(defaultInstagram.scheduled_items.map((item) => item.title),
+    ['Reel de amanhã · 30/12, 6h', 'Banner · amendoim de Copacabana']);
+  assert.equal(defaultInstagram.best_reel.views, 104677);
   const ig = normalizeInstagram({
     followers: '14100', followers_yesterday_night: -5, goal: 0,
     published_today_items: [{ title: 'Reel', detail: 'Hoje, 6h', status: 'x' }, { title: '' }],
@@ -50,4 +57,9 @@ test('aba Instagram: fallback real e limpeza dos números/listas', async () => {
   assert.deepEqual(ig.scheduled_items, defaultInstagram.scheduled_items);
   assert.deepEqual(ig.best_reel, { title: 'Méier', views: 104677 });
   assert.equal(ig.updated_at, defaultInstagram.updated_at);
+});
+
+test('migration libera a chave instagram no CHECK de site_blocks', async () => {
+  const sql = await readFile(new URL('../supabase/migrations/202612290001_site_blocks_instagram.sql', import.meta.url), 'utf8');
+  assert.match(sql, /check \(key in \('top_ads', 'most_read', 'videos', 'settings', 'instagram'\)\)/);
 });
